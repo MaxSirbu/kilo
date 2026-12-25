@@ -6,6 +6,7 @@ import { load } from './data/store.ts';
 import './styles/base.css';
 import './styles/ui.css';
 import './styles/train.css';
+import './styles/food.css';
 import { toast } from './ui/layers.tsx';
 
 const root = document.getElementById('root');

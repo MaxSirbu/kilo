@@ -4,18 +4,20 @@ import { createStore, settings } from './data/store.ts';
 import { matchBars, whenBackPressed } from './native/phone.ts';
 import { ExercisesScreen } from './screens/ExercisesScreen.tsx';
 import { HistoryScreen } from './screens/HistoryScreen.tsx';
+import { TodayScreen } from './screens/TodayScreen.tsx';
 import { TrainScreen } from './screens/TrainScreen.tsx';
 import { MiniWorkout, RestWatcher } from './screens/WorkoutPage.tsx';
 import { Icon, type IconName } from './ui/Icon.tsx';
 import { goBack, Layers, Toasts, useCovered } from './ui/layers.tsx';
 
 const TABS: [id: string, label: string, icon: IconName, page: ComponentType][] = [
+  ['today', 'Azi', 'today', TodayScreen],
   ['train', 'Antrenament', 'fitness_center', TrainScreen],
   ['history', 'Istoric', 'history', HistoryScreen],
   ['exercises', 'Exerciții', 'format_list_bulleted', ExercisesScreen],
 ];
 
-export const tab = createStore('train');
+export const tab = createStore('today');
 
 const dark = window.matchMedia('(prefers-color-scheme: dark)');
 

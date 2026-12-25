@@ -33,8 +33,8 @@ export function Screen({
   barTitle?: ReactNode;
 }) {
   const [moved, setMoved] = useState(false);
-  // Without buttons the bar has nothing to show until the title is scrolled into it.
-  const bare = large && !back && !actions && !head;
+  // On a tab the bar lies over the title, and gets a background when the title goes under it.
+  const bare = large && !back && !head;
   const scroll = (event: UIEvent<HTMLElement>) => {
     const next = event.currentTarget.scrollTop > (large ? 36 : 2);
     if (next !== moved) setMoved(next);

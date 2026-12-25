@@ -145,15 +145,24 @@
 .screen.bare > .bar {
   position: absolute;
   inset: 0 0 auto;
-  visibility: hidden;
 }
 
-.screen.bare > .bar.moved {
-  visibility: visible;
+.screen.bare > .bar:not(.moved) {
+  background: none;
+  pointer-events: none;
+}
+
+.screen.bare > .bar .icon-button,
+.screen.bare > .bar .text-button {
+  pointer-events: auto;
 }
 
 .screen.bare > .scroll {
-  padding-top: calc(var(--top) + 18px);
+  padding-top: calc(var(--top) + 9px);
+}
+
+.screen.bare .title {
+  line-height: 2.5rem;
 }
 
 .title {
