@@ -10,7 +10,7 @@ web
 
 ## Stack
 
-delegated: React + TypeScript + Vite inside Capacitor for Android, IndexedDB on the phone. The same tools already build the owner's other app, so the SDK, the virtual phone and the signing steps exist.
+delegated: React + TypeScript + Vite inside Capacitor for Android, IndexedDB on the phone.
 
 ## Users
 
@@ -44,7 +44,7 @@ One day, one page: the kilograms lifted, the kilograms on the scale and the kilo
 
 ## Evidence on Hand
 
-- Exercise data: yuhonas/free-exercise-db, JSON under the Unlicense. Its images are of unclear origin and must not be used.
+- Exercises: a list of our own, with names in the style of Strong. Pictures by RepDB, free in apps with a visible credit, not kept in the repository.
 - Food data: Open Food Facts, ODbL, needs attribution in the app.
 - No user data yet. Screenshots use demonstration data.
 
