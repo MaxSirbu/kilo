@@ -2,6 +2,7 @@ import { dayOf } from '../core/dates.ts';
 import type { Settings } from '../core/types.ts';
 import { database, TABLES } from './db.ts';
 import { exerciseOf } from './library.ts';
+import { SHAPES } from './shapes.ts';
 import { load, settings, workouts } from './store.ts';
 
 const VERSION = 1;
@@ -40,7 +41,7 @@ export function readBackup(text: string): Backup {
   }
   for (const table of TABLES) {
     const rows = file.data[table] ?? [];
-    if (!Array.isArray(rows) || rows.some((row) => typeof row?.id !== 'string')) {
+    if (!Array.isArray(rows) || !rows.every(SHAPES[table])) {
       throw new Error('Copia este incompletă, așa că nu am schimbat nimic.');
     }
   }

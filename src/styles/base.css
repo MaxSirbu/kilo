@@ -118,6 +118,15 @@ svg {
   white-space: nowrap;
 }
 
+/* Instead of the app when a page breaks */
+.crash {
+  display: grid;
+  gap: 16px;
+  align-content: center;
+  min-height: 100dvh;
+  padding: 24px;
+}
+
 /* Only for screen readers */
 .unseen {
   position: absolute;

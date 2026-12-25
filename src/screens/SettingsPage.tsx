@@ -171,7 +171,8 @@ const UNITS = [
   ['lb', 'Livre'],
 ] as const;
 
-async function restore() {
+/** Asks for a file and puts back what it holds. */
+export async function restore() {
   try {
     const text = await chooseFile('application/json,.json');
     if (text === undefined) return;

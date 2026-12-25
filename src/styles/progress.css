@@ -126,6 +126,6 @@
   margin-top: 10px;
 }
 
-.welcome .note + .choice {
-  padding-top: 20px;
+.welcome .text-button {
+  margin: 4px 12px 8px;
 }

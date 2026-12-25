@@ -2,6 +2,7 @@ import { addSamples } from '../data/samples.ts';
 import { changeSettings, templates } from '../data/store.ts';
 import { Screen } from '../ui/parts.tsx';
 import { useProfileForm } from './ProfileForm.tsx';
+import { restore } from './SettingsPage.tsx';
 
 /** The first start: a few questions for the daily target, which can be left for later. */
 export function WelcomePage() {
@@ -37,6 +38,9 @@ export function WelcomePage() {
         Răspunde la câteva întrebări și îți calculez ținta de calorii. Totul rămâne pe telefonul
         tău.
       </p>
+      <button type="button" className="text-button" onClick={restore}>
+        Am deja o copie Kilo
+      </button>
       {form}
     </Screen>
   );

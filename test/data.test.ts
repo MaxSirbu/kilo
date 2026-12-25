@@ -23,6 +23,7 @@ import {
   templates,
   workouts,
 } from '../src/data/store.ts';
+import { fillDemo } from '../src/dev/demo.ts';
 
 const BENCH = 'bench-press-barbell';
 const ROW = 'bent-over-row-barbell';
@@ -149,6 +150,17 @@ describe('a workout', () => {
 });
 
 describe('the backup', () => {
+  test('takes back everything a full app holds', async () => {
+    await fillDemo();
+    const counts = () => Object.values(ALL).map((one) => one.get().length);
+    const before = counts();
+    const { text } = await makeBackup();
+    await workouts.remove(...workouts.get().map((one) => one.id));
+    await restoreBackup(readBackup(text));
+    expect(counts()).toEqual(before);
+    expect(workouts.get().length).toBeGreaterThan(20);
+  });
+
   test('goes to a file and back', async () => {
     workouts.put(past([[80, 5]]));
     await measurements.put({ id: 'm', kind: 'weight', day: '2026-12-25', value: 80.5 });
@@ -166,6 +178,10 @@ describe('the backup', () => {
     expect(() => readBackup('{"app":"other","data":{}}')).toThrow(/copie Kilo/);
     expect(() => readBackup('null')).toThrow(/copie Kilo/);
     expect(() => readBackup('{"app":"kilo","version":99,"data":{}}')).toThrow(/mai nouă/);
+    const broken = { id: 'a', name: 'Push', start: 1, end: 2, items: [{ id: 'b' }] };
+    expect(() =>
+      readBackup(JSON.stringify({ app: 'kilo', version: 1, data: { workouts: [broken] } })),
+    ).toThrow(/incompletă/);
     expect(() => readBackup('{"app":"kilo","version":1,"data":{"workouts":[{}]}}')).toThrow(
       /incompletă/,
     );

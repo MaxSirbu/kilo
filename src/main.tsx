@@ -8,6 +8,7 @@ import './styles/ui.css';
 import './styles/train.css';
 import './styles/food.css';
 import './styles/progress.css';
+import { Crash } from './ui/Crash.tsx';
 import { toast } from './ui/layers.tsx';
 
 const root = document.getElementById('root');
@@ -28,7 +29,9 @@ begin().then(
   () => {
     createRoot(root).render(
       <StrictMode>
-        <App />
+        <Crash>
+          <App />
+        </Crash>
       </StrictMode>,
     );
   },
