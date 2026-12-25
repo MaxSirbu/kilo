@@ -11,6 +11,11 @@ def signing = new Properties()
 def signingFile = rootProject.file('keystore.properties')
 if (signingFile.exists()) signingFile.withInputStream { signing.load(it) }
 
+// Where new versions come from. A test can take them from the computer instead:
+//   npm run android -- -Pupdates=http://127.0.0.1:8123/
+// after: adb reverse tcp:8123 tcp:8123
+def updates = findProperty('updates') ?: 'https://github.com/MaxSirbu/kilo/releases/latest/download/'
+
 android {
     namespace = "io.github.maxsirbu.kilo"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -19,11 +24,16 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode major * 10000 + minor * 100 + patch
         versionName appVersion
+        buildConfigField 'String', 'UPDATES', "\"$updates\""
+        manifestPlaceholders = [cleartext: updates.startsWith('http:')]
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
+    }
+    buildFeatures {
+        buildConfig = true
     }
     signingConfigs {
         release {

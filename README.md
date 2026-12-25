@@ -54,7 +54,16 @@ Persoana din capturi nu există; datele ei sunt inventate de `src/dev/demo.ts`.
 
 ## Instalare
 
-Aplicația cere Android 8 sau mai nou. APK-ul se face din cod, după pașii de mai jos.
+Aplicația cere Android 8 sau mai nou.
+
+1. Deschide pe telefon [ultima versiune](https://github.com/MaxSirbu/kilo/releases/latest) și descarcă
+   fișierul `.apk`.
+2. Deschide fișierul. Prima dată Android întreabă dacă browserul are voie să instaleze aplicații.
+
+De aici înainte se actualizează singură. Când o deschizi, te anunță dacă a apărut o versiune nouă pe
+GitHub; prima dată îi dai voie să instaleze. După aceea, pe Android 12 sau mai nou, caută și instalează
+singură de două ori pe zi, prin Wi-Fi, numai când nu o folosești și nu ai un antrenament în curs. Pe
+Android 8–11, telefonul cere confirmarea ta la fiecare versiune. Poți căuta și din Setări.
 
 ## Cum se construiește
 
@@ -81,6 +90,13 @@ password=…
 Fișierele cheii nu ajung în git. Păstrează-le: fără ele, o versiune nouă nu se mai poate instala peste
 cea veche.
 
+### O versiune nouă
+
+`npm run release -- 1.1.0` verifică totul, face APK-ul semnat și trimite pe GitHub commitul și
+eticheta. Apoi publici acolo versiunea cu cele două fișiere din `release/`: `kilo-1.1.0.apk` și
+`latest.json`. Al doilea spune telefoanelor ce versiune este, cât are fișierul și ce sumă SHA-256.
+Fără el, aplicațiile instalate nu află de versiunea nouă.
+
 ## Cum este făcut
 
 ```
@@ -101,6 +117,7 @@ Pagina dă telefonului ora la care se termină pauza, iar `AlarmManager` sună e
 uiți la aplicație, sună și vibrează fără să mai acopere ecranul cu o notificare.
 
 **Ce iese din telefon**: codul scanat sau numele căutat în Open Food Facts, și numai când cauți acolo.
+Pentru actualizări, aplicația citește versiunea nouă de pe GitHub, fără să trimită ceva din datele tale.
 Copia automată a telefonului în cloud este oprită pentru aplicație.
 
 ```sh

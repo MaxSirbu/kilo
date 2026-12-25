@@ -7,6 +7,7 @@ import { HistoryScreen } from './screens/HistoryScreen.tsx';
 import { ProgressScreen } from './screens/ProgressScreen.tsx';
 import { TodayScreen } from './screens/TodayScreen.tsx';
 import { TrainScreen } from './screens/TrainScreen.tsx';
+import { followUpdates } from './screens/updates.ts';
 import { WelcomePage } from './screens/WelcomePage.tsx';
 import { MiniWorkout, openWorkout, RestWatcher } from './screens/WorkoutPage.tsx';
 import { Icon, type IconName } from './ui/Icon.tsx';
@@ -52,6 +53,7 @@ export function App() {
 
   useEffect(() => {
     followRest();
+    followUpdates();
     // The phone can close the app between two sets. It opens again where it was.
     if (active.get()) openWorkout();
     whenBackPressed(() => {

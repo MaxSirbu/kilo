@@ -21,7 +21,8 @@
     "test": "vitest run",
     "logo": "node tools/logo.mjs",
     "android": "node tools/android.mjs",
-    "pictures": "node tools/pictures.mjs"
+    "pictures": "node tools/pictures.mjs",
+    "release": "node tools/release.mjs"
   },
   "dependencies": {
     "@capacitor-mlkit/barcode-scanning": "^9.0.0",

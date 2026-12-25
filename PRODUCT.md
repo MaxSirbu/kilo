@@ -27,7 +27,7 @@ One day, one page: the kilograms lifted, the kilograms on the scale and the kilo
 ## Operating Context
 
 - Reference for the workout side: Strong (io.strongapp.strong). Kept from it: the set table with SET / PREVIOUS / KG / REPS / done, rest timer between sets, templates, warm-up, drop and failure sets, supersets, plate calculator, estimated 1RM, records, charts, body measurements.
-- Works without internet. Only the first scan or an online search of a packaged product needs it (Open Food Facts).
+- Works without internet. Only the first scan or an online search of a packaged product needs it (Open Food Facts), and new versions of the app, which it takes from the releases on GitHub.
 - The rest timer must ring with the screen off.
 
 ## Capabilities and Constraints

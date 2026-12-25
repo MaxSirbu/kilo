@@ -2,7 +2,8 @@
 //   npm run android            the signed app for the phone, in release/
 //   npm run android -- debug   a test app that installs beside it
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { delimiter, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -60,4 +61,16 @@ const made = join(android, `app/build/outputs/apk/${kind}/app-${kind}.apk`);
 const target = join(root, `release/kilo-${version}${debug ? '-debug' : ''}.apk`);
 mkdirSync(join(root, 'release'), { recursive: true });
 copyFileSync(made, target);
+if (!debug) {
+  // Installed apps read this file from the newest release, see Updater.java. The code is the one
+  // of android/app/build.gradle.
+  const apk = readFileSync(target);
+  const latest = {
+    version,
+    code: version.split('.').reduce((sum, part) => sum * 100 + Number(part), 0),
+    size: apk.length,
+    sha256: createHash('sha256').update(apk).digest('hex'),
+  };
+  writeFileSync(join(root, 'release/latest.json'), `${JSON.stringify(latest, null, 2)}\n`);
+}
 console.log(`\nReady: ${target}`);

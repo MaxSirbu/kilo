@@ -15,10 +15,12 @@ import { makeBackup, makeCsv, readBackup, restoreBackup } from '../data/backup.t
 import { changeSettings, settings, workouts } from '../data/store.ts';
 import { refreshTarget } from '../data/target.ts';
 import { chooseFile, type NewFile, saveFile } from '../native/files.ts';
+import { isPhone } from '../native/phone.ts';
 import { Icon, type IconName } from '../ui/Icon.tsx';
 import { ask, openPage, openSheet, Sheet, toast } from '../ui/layers.tsx';
 import { NumberField, Screen, Segments } from '../ui/parts.tsx';
 import { useProfileForm } from './ProfileForm.tsx';
+import { installing, installUpdate, lookForUpdate, newVersion } from './updates.ts';
 import { PlatesSheet, RestSheet } from './WorkoutSheets.tsx';
 
 export const openSettings = () => openPage((close) => <SettingsPage close={close} />, 'settings');
@@ -205,6 +207,39 @@ async function save(make: () => NewFile | Promise<NewFile>) {
   }
 }
 
+function UpdateLine() {
+  const found = newVersion.use();
+  const busy = installing.use();
+  const [looking, setLooking] = useState(false);
+  const look = async () => {
+    if (looking) return;
+    setLooking(true);
+    try {
+      if (!(await lookForUpdate())) toast('Ai cea mai nouă versiune.');
+    } catch {
+      toast('Nu am putut verifica. Ai nevoie de internet.');
+    }
+    setLooking(false);
+  };
+  if (found)
+    return (
+      <Line
+        icon="download"
+        title={`Instalează Kilo ${found}`}
+        detail={busy ? 'Se descarcă și se instalează…' : 'Datele tale rămân pe loc'}
+        onClick={installUpdate}
+      />
+    );
+  return (
+    <Line
+      icon="sync_alt"
+      title="Caută o versiune nouă"
+      detail={looking ? 'Se caută…' : `Acum ai ${version}`}
+      onClick={look}
+    />
+  );
+}
+
 function SettingsPage({ close }: { close: () => void }) {
   const now = settings.use();
   const { target, units } = now;
@@ -318,6 +353,7 @@ function SettingsPage({ close }: { close: () => void }) {
         />
       )}
       <h2 className="heading">Despre</h2>
+      {isPhone && <UpdateLine />}
       <div className="note small about">
         <p>Kilo {version}, program liber cu licența MIT.</p>
         <p>
@@ -327,6 +363,10 @@ function SettingsPage({ close }: { close: () => void }) {
           Produsele ambalate: <a href="https://world.openfoodfacts.org">Open Food Facts</a>, sub
           licența Open Database License. Un cod scanat sau un nume căutat acolo ajunge la ei, nimic
           altceva.
+        </p>
+        <p>
+          Versiunile noi: <a href="https://github.com/MaxSirbu/kilo/releases">GitHub</a>. Aplicația
+          le caută singură și nu trimite nimic din ce ai notat.
         </p>
         <p>
           Desenul corpului:{' '}
