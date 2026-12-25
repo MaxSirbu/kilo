@@ -812,6 +812,7 @@ button.set-mark:active {
 .template > button:first-child {
   display: grid;
   flex: 1;
+  grid-template-columns: minmax(0, 1fr);
   gap: 4px;
   min-width: 0;
   padding: 14px 0 14px 16px;
@@ -904,6 +905,7 @@ button.set-mark:active {
 
 .past-open {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   width: 100%;
   gap: 4px;
   padding: 14px 16px;
@@ -944,7 +946,7 @@ button.set-mark:active {
 
 .past-table > span {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, max-content);
   gap: 16px;
 }
 
