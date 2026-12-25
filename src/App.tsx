@@ -1,6 +1,6 @@
 import { type ComponentType, useEffect, useState } from 'react';
 import { followRest } from './data/rest.ts';
-import { createStore, settings } from './data/store.ts';
+import { active, createStore, settings } from './data/store.ts';
 import { matchBars, whenBackPressed } from './native/phone.ts';
 import { ExercisesScreen } from './screens/ExercisesScreen.tsx';
 import { HistoryScreen } from './screens/HistoryScreen.tsx';
@@ -8,7 +8,7 @@ import { ProgressScreen } from './screens/ProgressScreen.tsx';
 import { TodayScreen } from './screens/TodayScreen.tsx';
 import { TrainScreen } from './screens/TrainScreen.tsx';
 import { WelcomePage } from './screens/WelcomePage.tsx';
-import { MiniWorkout, RestWatcher } from './screens/WorkoutPage.tsx';
+import { MiniWorkout, openWorkout, RestWatcher } from './screens/WorkoutPage.tsx';
 import { Icon, type IconName } from './ui/Icon.tsx';
 import { goBack, Layers, Toasts, useCovered } from './ui/layers.tsx';
 
@@ -52,6 +52,8 @@ export function App() {
 
   useEffect(() => {
     followRest();
+    // The phone can close the app between two sets. It opens again where it was.
+    if (active.get()) openWorkout();
     whenBackPressed(() => {
       if (goBack()) return true;
       const first = TABS[0]?.[0] ?? '';
