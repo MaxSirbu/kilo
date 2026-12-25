@@ -1,0 +1,37 @@
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { App } from './App.tsx';
+import { whenWritingFails } from './data/db.ts';
+import { load } from './data/store.ts';
+import './styles/base.css';
+import './styles/ui.css';
+import './styles/train.css';
+import { toast } from './ui/layers.tsx';
+
+const root = document.getElementById('root');
+if (!root) throw new Error('The page has no root');
+
+whenWritingFails(() => toast('Nu am putut salva. Verifică dacă telefonul mai are spațiu liber.'));
+
+async function begin() {
+  await load();
+  if (import.meta.env.DEV && new URLSearchParams(window.location.search).has('demo')) {
+    const { fillDemo } = await import('./dev/demo.ts');
+    await fillDemo();
+    window.history.replaceState(null, '', '/');
+  }
+}
+
+begin().then(
+  () => {
+    createRoot(root).render(
+      <StrictMode>
+        <App />
+      </StrictMode>,
+    );
+  },
+  () => {
+    root.textContent =
+      'Datele nu au putut fi citite. Închide aplicația, repornește telefonul și încearcă din nou.';
+  },
+);
