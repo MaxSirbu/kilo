@@ -17,6 +17,12 @@ body,
   height: 100dvh;
 }
 
+/* Pages wait outside of the edge before they slide in. */
+#root {
+  position: relative;
+  overflow: clip;
+}
+
 body {
   margin: 0;
   overflow: hidden;

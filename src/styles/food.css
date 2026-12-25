@@ -268,7 +268,11 @@
   display: flex;
   align-items: flex-end;
   gap: 8px;
-  padding: 0 12px 8px;
+  padding: 0 var(--side) 8px;
+}
+
+.note + .amount {
+  padding-top: 8px;
 }
 
 .amount .field {

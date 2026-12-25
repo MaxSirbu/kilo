@@ -217,7 +217,7 @@ function PortionSheet({
           label="Mai puțin"
           onClick={() => setPortions(Math.max(0.5, (portions ?? 0) - 0.5))}
         />
-        <NumberField label="Câte porții" unit="porții" value={portions} onChange={setPortions} />
+        <NumberField label="Câte porții" value={portions} onChange={setPortions} />
         <IconButton
           icon="add"
           label="Mai mult"

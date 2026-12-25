@@ -125,3 +125,7 @@
 .under-chart {
   margin-top: 10px;
 }
+
+.welcome .note + .choice {
+  padding-top: 20px;
+}
