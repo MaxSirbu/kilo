@@ -20,7 +20,8 @@
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
     "logo": "node tools/logo.mjs",
-    "android": "node tools/android.mjs"
+    "android": "node tools/android.mjs",
+    "pictures": "node tools/pictures.mjs"
   },
   "dependencies": {
     "@capacitor-mlkit/barcode-scanning": "^9.0.0",

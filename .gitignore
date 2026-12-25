@@ -13,3 +13,4 @@ keystore.properties
 .impeccable/build/
 .impeccable/decision.json
 .impeccable/config.local.json
+public/pictures/
