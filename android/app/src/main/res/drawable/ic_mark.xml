@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same shape as in tools/logo.mjs, in the middle of an adaptive icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="0.62"
+        android:scaleY="0.62"
+        android:translateX="24"
+        android:translateY="23">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M21,37h3a3,3 0,0 1,3 3v20a3,3 0,0 1,-3 3h-3a3,3 0,0 1,-3 -3v-20a3,3 0,0 1,3 -3zM35,24h5a4,4 0,0 1,4 4v44a4,4 0,0 1,-4 4h-5a4,4 0,0 1,-4 -4v-44a4,4 0,0 1,4 -4z" />
+        <path
+            android:pathData="M75,30L54,50L75,70"
+            android:strokeWidth="13"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+    </group>
+</vector>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The icon with its own background, for the screen shown while the app opens. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="@color/brand"
+        android:pathData="M43,32h22a11,11 0,0 1,11 11v22a11,11 0,0 1,-11 11h-22a11,11 0,0 1,-11 -11v-22a11,11 0,0 1,11 -11z" />
+    <group
+        android:scaleX="0.352"
+        android:scaleY="0.352"
+        android:translateX="36.9"
+        android:translateY="36.4">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M21,37h3a3,3 0,0 1,3 3v20a3,3 0,0 1,-3 3h-3a3,3 0,0 1,-3 -3v-20a3,3 0,0 1,3 -3zM35,24h5a4,4 0,0 1,4 4v44a4,4 0,0 1,-4 4h-5a4,4 0,0 1,-4 -4v-44a4,4 0,0 1,4 -4z" />
+        <path
+            android:pathData="M75,30L54,50L75,70"
+            android:strokeWidth="13"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+    </group>
+</vector>

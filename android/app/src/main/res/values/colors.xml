@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand">#1269C0</color>
+    <!-- The same as the background of the pages, in src/styles/tokens.css. -->
+    <color name="ground">#FFFFFF</color>
+</resources>
