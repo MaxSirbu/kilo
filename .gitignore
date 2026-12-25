@@ -6,6 +6,7 @@ release/
 *.jks
 keystore.properties
 *.apk
+android/.kotlin/
 
 # Working files of the design tool. The decisions themselves are in PRODUCT.md and DESIGN.md.
 .impeccable/mocks/
