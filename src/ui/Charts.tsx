@@ -40,7 +40,7 @@ function useWidth() {
 
 interface Props {
   points: readonly Point[];
-  /** What the chart shows, for screen readers. */
+  /** What the chart shows, read out before its numbers. */
   title: string;
   format: (value: number) => string;
   axis?: (value: number) => string;
@@ -106,8 +106,25 @@ function Grid({
   ));
 }
 
+/** The numbers of a chart, for whoever listens to the screen instead of looking at it. */
+function Numbers({ points, title, format }: Props) {
+  return (
+    <table className="unseen">
+      <caption>{title}</caption>
+      <tbody>
+        {points.map((point, at) => (
+          <tr key={at}>
+            <th scope="row">{point.label}</th>
+            <td>{format(point.value)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
 export function LineChart(props: Props) {
-  const { points, title, format, axis = format } = props;
+  const { points, format, axis = format } = props;
   const { box, width } = useWidth();
   const right = width - RIGHT;
   const values = points.map((point) => point.value);
@@ -132,7 +149,7 @@ export function LineChart(props: Props) {
       <Value {...props} chosen={chosen} />
       <div className="chart" {...handlers}>
         <div ref={box}>
-          <svg height={HEIGHT} role="img" aria-label={title}>
+          <svg height={HEIGHT} aria-hidden="true">
             <Grid ticks={ticks} y={y} right={right} axis={axis} />
             {points.length > 1 && (
               <path className="area" d={`${line}L${x(last)} ${FLOOR}L${x(0)} ${FLOOR}Z`} />
@@ -164,12 +181,13 @@ export function LineChart(props: Props) {
           </svg>
         </div>
       </div>
+      <Numbers {...props} />
     </figure>
   );
 }
 
 export function BarChart(props: Props & { labels?: (at: number) => string | undefined }) {
-  const { points, title, format, axis = format, goal, labels } = props;
+  const { points, format, axis = format, goal, labels } = props;
   const { box, width } = useWidth();
   const right = width - RIGHT;
   const ticks = ticksFor(0, Math.max(goal ?? 0, 1, ...points.map((point) => point.value)));
@@ -184,7 +202,7 @@ export function BarChart(props: Props & { labels?: (at: number) => string | unde
       <Value {...props} chosen={chosen} />
       <div className="chart" {...handlers}>
         <div ref={box}>
-          <svg height={HEIGHT} role="img" aria-label={title}>
+          <svg height={HEIGHT} aria-hidden="true">
             <Grid ticks={ticks} y={y} right={right} axis={axis} />
             {points.map((point, at) => {
               const left = at * slot + (slot - wide) / 2;
@@ -214,6 +232,7 @@ export function BarChart(props: Props & { labels?: (at: number) => string | unde
           </svg>
         </div>
       </div>
+      <Numbers {...props} />
     </figure>
   );
 }
