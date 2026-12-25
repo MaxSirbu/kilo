@@ -574,6 +574,11 @@ button.row:active,
   padding-bottom: calc(16px + var(--bottom));
 }
 
+.sheet-why {
+  margin: 0;
+  padding: 0 var(--side) 12px;
+}
+
 .sheet-foot {
   display: flex;
   gap: 12px;

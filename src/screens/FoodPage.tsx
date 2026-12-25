@@ -116,10 +116,24 @@ function useOnline(query: string) {
   };
 }
 
-function TypeCode({ done, close }: { done: (code: string) => void; close: () => void }) {
+function TypeCode({
+  why,
+  done,
+  close,
+}: {
+  why?: string;
+  done: (code: string) => void;
+  close: () => void;
+}) {
   const [code, setCode] = useState('');
+  const ready = code.length >= 8;
+  const look = () => {
+    close();
+    done(code);
+  };
   return (
     <Sheet title="Scrie codul de bare" close={close}>
+      {why && <p className="soft sheet-why">{why}</p>}
       <div className="field">
         <label htmlFor="barcode">
           <span className="soft small">Cifrele de sub cod</span>
@@ -133,21 +147,15 @@ function TypeCode({ done, close }: { done: (code: string) => void; close: () => 
             enterKeyHint="search"
             // biome-ignore lint/a11y/noAutofocus: the sheet was opened to write this number
             autoFocus
+            data-focus
             value={code}
             onChange={(event) => setCode(event.target.value.replace(/\D/g, '').slice(0, 14))}
+            onKeyDown={(event) => event.key === 'Enter' && ready && look()}
           />
         </div>
       </div>
       <div className="sheet-foot">
-        <button
-          type="button"
-          className="button"
-          disabled={code.length < 8}
-          onClick={() => {
-            close();
-            done(code);
-          }}
-        >
+        <button type="button" className="button" disabled={!ready} onClick={look}>
           Caută produsul
         </button>
       </div>
@@ -177,19 +185,19 @@ function useScanner(found: (food: Food) => void) {
       setBusy(false);
     }
   };
-  const type = () => openSheet((close) => <TypeCode close={close} done={look} />);
+  const type = (why?: string) =>
+    openSheet((close) => <TypeCode why={why} close={close} done={look} />);
 
   const scan = async () => {
     if (!isPhone) return type();
     const result = await scanBarcode(() => toast('Telefonul pregătește cititorul de coduri.'));
     if ('code' in result) return look(result.code);
     if (result.problem === 'closed') return;
-    toast(
+    type(
       result.problem === 'installing'
-        ? 'Cititorul încă se descarcă. Până atunci poți scrie codul.'
-        : 'Cititorul nu merge pe acest telefon. Poți scrie codul.',
+        ? 'Cititorul de coduri încă se descarcă. Până atunci scrie codul aici.'
+        : 'Cititorul de coduri nu merge pe acest telefon. Scrie codul aici.',
     );
-    type();
   };
   return { scan, busy };
 }

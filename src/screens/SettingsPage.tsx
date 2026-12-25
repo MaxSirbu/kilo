@@ -14,7 +14,7 @@ import type { Nutrients, Settings } from '../core/types.ts';
 import { makeBackup, makeCsv, readBackup, restoreBackup } from '../data/backup.ts';
 import { changeSettings, settings, workouts } from '../data/store.ts';
 import { refreshTarget } from '../data/target.ts';
-import { chooseFile, giveFile } from '../native/files.ts';
+import { chooseFile, type NewFile, saveFile } from '../native/files.ts';
 import { Icon, type IconName } from '../ui/Icon.tsx';
 import { ask, openPage, openSheet, Sheet, toast } from '../ui/layers.tsx';
 import { NumberField, Screen, Segments } from '../ui/parts.tsx';
@@ -197,12 +197,9 @@ export async function restore() {
   }
 }
 
-async function give(
-  make: () => { name: string; text: string } | Promise<{ name: string; text: string }>,
-) {
+async function save(make: () => NewFile | Promise<NewFile>) {
   try {
-    const { name, text } = await make();
-    await giveFile(name, text);
+    if (await saveFile(await make())) toast('Fișierul a fost salvat.');
   } catch {
     toast('Fișierul nu a putut fi salvat. Verifică dacă mai ai loc pe telefon.');
   }
@@ -301,23 +298,23 @@ function SettingsPage({ close }: { close: () => void }) {
         Totul stă doar pe acest telefon. Fă din când în când o copie și ține-o în alt loc.
       </p>
       <Line
-        icon="upload"
+        icon="download"
         title="Fă o copie"
         detail="Un fișier cu tot ce ai notat"
-        onClick={() => give(makeBackup)}
+        onClick={() => save(makeBackup)}
       />
       <Line
-        icon="download"
+        icon="upload"
         title="Pune la loc o copie"
         detail="Înlocuiește ce este acum în aplicație"
         onClick={restore}
       />
       {has && (
         <Line
-          icon="share"
+          icon="format_list_bulleted"
           title="Antrenamentele ca tabel"
           detail="CSV, pentru Excel sau Google Sheets"
-          onClick={() => give(makeCsv)}
+          onClick={() => save(makeCsv)}
         />
       )}
       <h2 className="heading">Despre</h2>

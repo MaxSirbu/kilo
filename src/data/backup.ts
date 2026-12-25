@@ -1,5 +1,7 @@
 import { dayOf } from '../core/dates.ts';
+import { formatTime } from '../core/format.ts';
 import type { Settings } from '../core/types.ts';
+import type { NewFile } from '../native/files.ts';
 import { database, TABLES } from './db.ts';
 import { exerciseOf } from './library.ts';
 import { SHAPES } from './shapes.ts';
@@ -7,7 +9,7 @@ import { load, settings, workouts } from './store.ts';
 
 const VERSION = 1;
 
-export async function makeBackup(now = Date.now()): Promise<{ name: string; text: string }> {
+export async function makeBackup(now = Date.now()): Promise<NewFile> {
   const db = await database();
   const data: Record<string, unknown[]> = {};
   for (const table of TABLES) data[table] = await db.getAll(table);
@@ -18,7 +20,11 @@ export async function makeBackup(now = Date.now()): Promise<{ name: string; text
     settings: settings.get(),
     data,
   };
-  return { name: `kilo-${dayOf(now)}.json`, text: JSON.stringify(file) };
+  return {
+    name: `kilo-${dayOf(now)}.json`,
+    type: 'application/json',
+    text: JSON.stringify(file),
+  };
 }
 
 export interface Backup {
@@ -71,7 +77,7 @@ const cell = (value: string | number | undefined) => {
 };
 
 /** One row for each set, for a spreadsheet. */
-export function makeCsv(now = Date.now()): { name: string; text: string } {
+export function makeCsv(now = Date.now()): NewFile {
   const rows = [
     ['Data', 'Antrenament', 'Exercițiu', 'Serie', 'Tip', 'Kg', 'Repetări', 'Secunde', 'Km', 'RPE'],
     ...workouts
@@ -79,7 +85,7 @@ export function makeCsv(now = Date.now()): { name: string; text: string } {
       .flatMap((workout) =>
         workout.items.flatMap((item) =>
           item.sets.map((set, at) => [
-            new Date(workout.start).toISOString(),
+            `${dayOf(workout.start)} ${formatTime(workout.start)}`,
             workout.name,
             exerciseOf(item.exerciseId).name,
             at + 1,
@@ -95,5 +101,5 @@ export function makeCsv(now = Date.now()): { name: string; text: string } {
   ];
   // The mark at the beginning tells Excel that the file has Romanian letters.
   const text = `\uFEFF${rows.map((row) => row.map(cell).join(',')).join('\r\n')}\r\n`;
-  return { name: `kilo-antrenamente-${dayOf(now)}.csv`, text };
+  return { name: `kilo-antrenamente-${dayOf(now)}.csv`, type: 'text/csv', text };
 }

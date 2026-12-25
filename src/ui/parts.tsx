@@ -126,6 +126,7 @@ export function TextField({
     placeholder,
     autoComplete: 'off',
     autoFocus: focus,
+    'data-focus': focus || undefined,
     onChange: (event: { target: { value: string } }) => onChange(event.target.value),
   };
   return (
@@ -177,6 +178,7 @@ export function NumberField({
           autoComplete="off"
           // biome-ignore lint/a11y/noAutofocus: the sheet was opened to write this number
           autoFocus={focus}
+          data-focus={focus || undefined}
           value={text}
           onFocus={(event) => event.target.select()}
           onKeyDown={(event) => event.key === 'Enter' && event.currentTarget.blur()}

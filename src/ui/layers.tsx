@@ -105,6 +105,8 @@ function useDialog(close: Close) {
   const leaving = useContext(Leaving);
   useEffect(() => {
     dialog.current?.showModal();
+    // React gives focus before the dialog is shown, when nothing in it can have it yet.
+    dialog.current?.querySelector<HTMLElement>('[data-focus]')?.focus();
   }, []);
   return {
     leaving,
