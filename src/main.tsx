@@ -7,6 +7,7 @@ import './styles/base.css';
 import './styles/ui.css';
 import './styles/train.css';
 import './styles/food.css';
+import './styles/progress.css';
 import { toast } from './ui/layers.tsx';
 
 const root = document.getElementById('root');

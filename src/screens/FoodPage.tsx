@@ -1,6 +1,6 @@
 import { type ReactNode, useDeferredValue, useEffect, useMemo, useState } from 'react';
-import { formatWhole } from '../core/format.ts';
-import { habits, recipePortion } from '../core/nutrition.ts';
+import { formatNumber, formatWhole } from '../core/format.ts';
+import { amountOf, habits, recipePortion } from '../core/nutrition.ts';
 import { search } from '../core/search.ts';
 import type { DiaryEntry, Food, Recipe } from '../core/types.ts';
 import { FOODS } from '../data/foods.ts';
@@ -63,7 +63,13 @@ export function FoodRow({
   );
 }
 
-const foodDetail = (food: Food) => [food.brand, `100 ${food.unit}`].filter(Boolean).join(' · ');
+const foodDetail = (food: Food, grams = 100) => {
+  const portion = food.portions.find((one) => one.grams === grams);
+  const amount = `${formatNumber(grams)} ${food.unit}`;
+  return [food.brand, portion ? `1 ${portion.name}, ${amount}` : amount]
+    .filter(Boolean)
+    .join(' · ');
+};
 
 const readFood = (food: Food): [string, string] => [
   food.name,
@@ -209,16 +215,20 @@ function Results({
     () => (pickRecipe ? search(asked, cooked, (recipe) => [recipe.name]) : []),
     [asked, cooked, pickRecipe],
   );
-  const row = (food: Food) => (
-    <FoodRow
-      key={food.id}
-      name={food.name}
-      detail={foodDetail(food)}
-      kcal={food.per100.kcal}
-      onPress={() => pick(food)}
-      onAdd={quick && (() => quick(food))}
-    />
-  );
+  const row = (food: Food) => {
+    // Where a plus adds at once, the row says how much it adds.
+    const grams = quick ? usualGrams(food) : 100;
+    return (
+      <FoodRow
+        key={food.id}
+        name={food.name}
+        detail={foodDetail(food, grams)}
+        kcal={amountOf(food, grams).kcal}
+        onPress={() => pick(food)}
+        onAdd={quick && (() => quick(food))}
+      />
+    );
+  };
   const here = new Set(found.map((food) => food.id));
   return (
     <>

@@ -82,14 +82,38 @@ const FRONT = Object.entries(BODY.front);
 const BACK = Object.entries(BODY.back);
 
 /** The muscles that work: the main one in full colour, the ones that help lighter. */
-export function BodyMap({ main, also }: { main: Muscle; also: readonly Muscle[] }) {
+export function BodyMap({
+  main,
+  also = [],
+  levels,
+}: {
+  main?: Muscle;
+  also?: readonly Muscle[];
+  /** How much each muscle worked, from 0 to 1, instead of a main one. */
+  levels?: Partial<Record<string, number>>;
+}) {
   const look = (part: string) => {
     if (part === 'rest') return 'body-rest';
     if (part === main || main === 'full') return 'body-main';
     return also.some((muscle) => muscle === part) ? 'body-also' : 'body-idle';
   };
   const side = (parts: typeof FRONT) =>
-    parts.map(([part, path]) => <path key={part} className={look(part)} d={path} />);
+    parts.map(([part, path]) => {
+      const level = part === 'rest' ? undefined : levels?.[part];
+      const strength = level && `${Math.round(25 + level * 75)}%`;
+      return (
+        <path
+          key={part}
+          className={look(part)}
+          d={path}
+          style={
+            strength
+              ? { fill: `color-mix(in srgb, var(--accent-fill) ${strength}, var(--bg))` }
+              : undefined
+          }
+        />
+      );
+    });
   return (
     <div className="body-map" aria-hidden="true">
       <svg aria-hidden="true" viewBox="60 100 604 1240">

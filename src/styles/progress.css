@@ -1,0 +1,127 @@
+.muscles {
+  align-items: flex-start;
+  padding-top: 4px;
+  padding-bottom: 12px;
+}
+
+.muscles ul {
+  display: grid;
+  flex: 1;
+  gap: 10px;
+  min-width: 0;
+}
+
+.muscles li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 3px 8px;
+  font-size: 0.875rem;
+}
+
+.muscles li > i {
+  width: 100%;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--track);
+}
+
+.muscles li > i > i {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--accent);
+  transform-origin: left;
+}
+
+.all-weights {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.measures {
+  margin-top: 16px;
+}
+
+.row > svg {
+  color: var(--soft);
+}
+
+.online > svg {
+  color: inherit;
+}
+
+.options {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.options legend {
+  float: left;
+  width: 100%;
+}
+
+.options input {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  border: 2px solid var(--soft);
+  border-radius: 50%;
+}
+
+.options input:checked {
+  border-color: var(--accent);
+}
+
+.options input:checked::after {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.options .row:active {
+  background: var(--fill);
+}
+
+.proposal {
+  display: grid;
+  gap: 6px;
+  margin-top: 16px;
+  padding: 16px;
+}
+
+.proposal b {
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+
+.page-foot.two {
+  display: flex;
+  gap: 12px;
+}
+
+.page-foot.two .button {
+  flex: 1;
+}
+
+.about {
+  display: grid;
+  gap: 8px;
+}
+
+.about a {
+  color: var(--accent);
+}
+
+.under-chart {
+  margin-top: 10px;
+}
