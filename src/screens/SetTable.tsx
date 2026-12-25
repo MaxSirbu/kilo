@@ -154,6 +154,8 @@ function Row({ at, set, ...props }: Props & { at: number; set: SetEntry }) {
         </span>
         {fields.map((field) => {
           const here = focus?.setId === set.id && focus.field === field;
+          // The guess stays in sight until something is typed over it.
+          const erased = here && focus.text !== undefined;
           const value =
             here && focus.text !== undefined ? focus.text : show(field, set[field], units);
           return (
@@ -164,7 +166,7 @@ function Row({ at, set, ...props }: Props & { at: number; set: SetEntry }) {
               aria-label={`Seria ${at + 1}, ${FIELD_NAMES[field]}: ${value || 'necompletat'}`}
               onClick={() => props.onFocus(set.id, field)}
             >
-              {value || (here ? '' : show(field, guess[field], units)) || (here ? '' : '–')}
+              {value || (erased ? '' : show(field, guess[field], units) || '–')}
             </button>
           );
         })}

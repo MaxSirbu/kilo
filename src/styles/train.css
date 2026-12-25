@@ -362,24 +362,27 @@
 
 .set-row {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) repeat(2, 4.75rem) 48px;
+  --last: minmax(4.5rem, 1fr);
+  --value: minmax(2.7rem, 4.75rem);
+  grid-template-columns: 44px var(--last) repeat(2, var(--value)) 48px;
   align-items: center;
   gap: 0 6px;
   min-height: 52px;
-  padding: 0 12px;
+  padding: 0 clamp(4px, 3vw, 12px);
   background: var(--bg);
 }
 
 .set-row[data-fields='1'] {
-  grid-template-columns: 44px minmax(0, 1fr) 6rem 48px;
+  --value: minmax(4rem, 6rem);
+  grid-template-columns: 44px var(--last) var(--value) 48px;
 }
 
 .set-row[data-live='false'] {
-  grid-template-columns: 44px minmax(0, 1fr) repeat(2, 5.25rem);
+  grid-template-columns: 44px var(--last) repeat(2, var(--value));
 }
 
 .set-row[data-fields='1'][data-live='false'] {
-  grid-template-columns: 44px minmax(0, 1fr) 7rem;
+  grid-template-columns: 44px var(--last) var(--value);
 }
 
 .set-head {
