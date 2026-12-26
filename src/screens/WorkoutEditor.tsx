@@ -46,6 +46,18 @@ const NONE: ReadonlySet<string> = new Set();
 const STEPS: Record<Field, number> = { kg: 2.5, reps: 1, sec: 5, km: 0.1 };
 
 /** The exercises of a workout in progress, of a finished one, or of a template. */
+/** Keeps the row being written above the keypad, which covers the bottom of the page. */
+function keepInSight(editor: HTMLElement | null, setId: string) {
+  const row = editor?.querySelector(`[data-set="${setId}"]`)?.getBoundingClientRect();
+  const page = editor?.closest('.scroll');
+  if (!row || !page) return;
+  const keypad = editor?.querySelector<HTMLElement>('.keypad')?.offsetHeight ?? 0;
+  const below = row.bottom + 12 - (window.innerHeight - keypad);
+  const above = row.top - 12 - page.getBoundingClientRect().top;
+  const by = below > 0 ? below : Math.min(0, above);
+  if (by) page.scrollBy({ top: by, behavior: 'smooth' });
+}
+
 export function WorkoutEditor({
   items,
   update,
@@ -78,12 +90,10 @@ export function WorkoutEditor({
   const typing = Boolean(focus && set);
 
   useEffect(() => onTyping?.(typing), [typing, onTyping]);
+  const place = focus && `${focus.setId} ${focus.field}`;
   useEffect(() => {
-    if (!focus?.setId) return;
-    box.current
-      ?.querySelector(`[data-set="${focus.setId}"]`)
-      ?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-  }, [focus?.setId]);
+    if (place) keepInSight(box.current, place.split(' ')[0] ?? '');
+  }, [place]);
 
   const write = (text: string) => {
     if (!focus || !item) return;

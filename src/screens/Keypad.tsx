@@ -41,6 +41,17 @@ export function Keypad({
       run();
     },
   });
+  // These two may close the keypad. They wait for the finger to lift: closed any earlier, the click that
+  // follows would fall on what was behind the key, such as the tick of a set.
+  const lift = (run: () => void) => ({
+    type: 'button' as const,
+    onPointerDown: (event: { preventDefault(): void; button: number }) => {
+      if (event.button !== 0) return;
+      event.preventDefault();
+      tapLight();
+    },
+    onClick: run,
+  });
   const digit = (key: string) => (
     <button key={key} {...press(() => onKey(key))}>
       {key}
@@ -54,7 +65,7 @@ export function Keypad({
         <button
           className="side"
           aria-label={say('Hide the keypad', 'Ascunde tastatura')}
-          {...press(onHide)}
+          {...lift(onHide)}
         >
           <Icon name="keyboard_hide" />
         </button>
@@ -68,7 +79,7 @@ export function Keypad({
           </button>
         </div>
         {['7', '8', '9'].map(digit)}
-        <button className="side next" {...press(onNext)}>
+        <button className="side next" {...lift(onNext)}>
           {next}
         </button>
         {comma === null ? <span /> : digit(comma)}
