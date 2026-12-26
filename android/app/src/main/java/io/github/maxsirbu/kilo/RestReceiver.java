@@ -9,6 +9,12 @@ public class RestReceiver extends BroadcastReceiver {
 
     @Override
     public void onReceive(Context context, Intent intent) {
-        Rest.over(context, intent.getStringExtra(Rest.NEXT), intent.getBooleanExtra(Rest.SOUND, true));
+        String language = intent.getStringExtra(Rest.LANGUAGE);
+        Rest.over(
+            context,
+            intent.getStringExtra(Rest.NEXT),
+            intent.getBooleanExtra(Rest.SOUND, true),
+            language == null ? "en" : language
+        );
     }
 }

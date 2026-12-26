@@ -46,7 +46,13 @@ public class RestPlugin extends Plugin {
     public void start(PluginCall call) {
         long until = call.getData().optLong("until");
         if (until > System.currentTimeMillis()) {
-            Rest.start(getContext(), until, call.getString("next", ""), call.getBoolean("sound", true));
+            Rest.start(
+                getContext(),
+                until,
+                call.getString("next", ""),
+                call.getBoolean("sound", true),
+                call.getString("language", "en")
+            );
         }
         call.resolve();
     }

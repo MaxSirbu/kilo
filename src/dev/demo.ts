@@ -3,7 +3,7 @@ import { copyItems } from '../core/editing.ts';
 import { newId } from '../core/id.ts';
 import { amountOf, recipePortion } from '../core/nutrition.ts';
 import type { DiaryEntry, MealSlot, Measurement, Recipe, Workout } from '../core/types.ts';
-import { FOODS } from '../data/foods.ts';
+import { foodList } from '../data/foods.ts';
 import { trackingOf } from '../data/library.ts';
 import { addSamples } from '../data/samples.ts';
 import {
@@ -48,7 +48,7 @@ const LIFTS: Record<string, [kg: number, weekly: number, step: number]> = {
 };
 
 const food = (name: string) => {
-  const found = FOODS.find((one) => one.name === name);
+  const found = foodList().find((one) => one.name === name);
   if (!found) throw new Error(`There is no food called ${name}`);
   return found;
 };
@@ -58,6 +58,7 @@ export async function fillDemo(now = Date.now()) {
     await table.remove(...table.get().map((entry) => entry.id));
   }
   active.set(null);
+  changeSettings({ language: 'en' });
   addSamples();
   const [push, pull, legs] = templates.get();
   if (!push || !pull || !legs) throw new Error('The sample templates are missing');
@@ -108,13 +109,13 @@ export async function fillDemo(now = Date.now()) {
 
   const shake: Recipe = {
     id: newId(),
-    name: 'Terci cu banană',
+    name: 'Banana oatmeal',
     portions: 2,
     items: [
-      { food: food('Fulgi de ovăz'), grams: 100 },
-      { food: food('Lapte 1,5%'), grams: 400 },
-      { food: food('Banană'), grams: 120 },
-      { food: food('Unt de arahide'), grams: 30 },
+      { food: food('Oats'), grams: 100 },
+      { food: food('Milk 1.5%'), grams: 400 },
+      { food: food('Banana'), grams: 120 },
+      { food: food('Peanut butter'), grams: 30 },
     ],
   };
   recipes.put(shake);
@@ -124,15 +125,15 @@ export async function fillDemo(now = Date.now()) {
       8,
       [
         [
-          ['Ou fiert', 150],
-          ['Pâine integrală', 70],
-          ['Telemea', 40],
-          ['Roșii', 120],
+          ['Boiled egg', 150],
+          ['Whole wheat bread', 70],
+          ['Feta', 40],
+          ['Tomatoes', 120],
         ],
         [
-          ['Iaurt grecesc 10%', 200],
+          ['Greek yogurt 10%', 200],
           ['Granola', 50],
-          ['Afine', 80],
+          ['Blueberries', 80],
         ],
       ],
     ],
@@ -140,19 +141,19 @@ export async function fillDemo(now = Date.now()) {
       13,
       [
         [
-          ['Piept de pui la grătar', 180],
-          ['Orez alb fiert', 220],
-          ['Salată verde', 80],
+          ['Grilled chicken breast', 180],
+          ['Boiled white rice', 220],
+          ['Lettuce', 80],
         ],
         [
-          ['Mușchiuleț de porc', 170],
-          ['Cartofi la cuptor', 260],
-          ['Castraveți', 120],
+          ['Pork tenderloin', 170],
+          ['Baked potatoes', 260],
+          ['Cucumbers', 120],
         ],
         [
-          ['Vită slabă gătită', 150],
-          ['Paste fierte', 240],
-          ['Parmezan', 16],
+          ['Lean beef, cooked', 150],
+          ['Cooked pasta', 240],
+          ['Parmesan', 16],
         ],
       ],
     ],
@@ -160,19 +161,19 @@ export async function fillDemo(now = Date.now()) {
       19.5,
       [
         [
-          ['Somon la cuptor', 160],
+          ['Baked salmon', 160],
           ['Broccoli', 200],
-          ['Orez alb fiert', 150],
+          ['Boiled white rice', 150],
         ],
         [
-          ['Omletă', 240],
-          ['Pâine integrală', 60],
-          ['Ardei gras', 100],
+          ['Omelette', 240],
+          ['Whole wheat bread', 60],
+          ['Bell pepper', 100],
         ],
         [
-          ['Brânză de vaci', 250],
-          ['Mămăligă', 250],
-          ['Smântână 20%', 40],
+          ['Cottage cheese', 250],
+          ['Boiled potatoes', 250],
+          ['Sour cream 20%', 40],
         ],
       ],
     ],
@@ -180,11 +181,11 @@ export async function fillDemo(now = Date.now()) {
       16.5,
       [
         [
-          ['Banană', 120],
-          ['Migdale', 30],
+          ['Banana', 120],
+          ['Almonds', 30],
         ],
         [
-          ['Măr', 180],
+          ['Apple', 180],
           ['Skyr', 150],
         ],
       ],

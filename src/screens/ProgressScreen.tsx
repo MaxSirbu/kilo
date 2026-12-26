@@ -1,15 +1,17 @@
 import { useMemo, useState } from 'react';
-import { addDays, dateOf, dayOf, weekOf } from '../core/dates.ts';
+import { addDays, dayOf, weekOf } from '../core/dates.ts';
 import {
   count,
   formatDay,
   formatDayShort,
   formatDayYear,
+  formatMonthShort,
   formatNumber,
   formatShort,
   formatWhole,
   toUnits,
 } from '../core/format.ts';
+import { say } from '../core/language.ts';
 import { workoutVolume } from '../core/lifting.ts';
 import type { DiaryEntry, MeasureKind, Muscle, Workout } from '../core/types.ts';
 import { MUSCLES } from '../data/exercises.ts';
@@ -24,11 +26,12 @@ import { MEASURES, openMeasure, shownValue, unitOf } from './MeasureSheet.tsx';
 import { openSettings } from './SettingsPage.tsx';
 
 type Span = 'month' | 'quarter' | 'year';
-const SPANS = [
-  ['month', '30 de zile'],
-  ['quarter', '3 luni'],
-  ['year', 'Un an'],
-] as const;
+const SPANS = () =>
+  [
+    ['month', say('30 days', '30 de zile')],
+    ['quarter', say('3 months', '3 luni')],
+    ['year', say('1 year', 'Un an')],
+  ] as const;
 const DAYS: Record<Span, number> = { month: 30, quarter: 91, year: 364 };
 
 interface Week {
@@ -60,9 +63,9 @@ const weekLabel = (monday: string) =>
 const monthLabels = (mondays: readonly string[]) => (at: number) => {
   const monday = mondays[at];
   if (!monday || Number(monday.slice(8)) > 7) return undefined;
-  const month = new Intl.DateTimeFormat('ro-RO', { month: 'short' }).format(dateOf(monday));
+  const month = formatMonthShort(monday);
   const often = mondays.length > 30 && Number(monday.slice(5, 7)) % 2 === 0;
-  return often ? undefined : month.replace('.', '');
+  return often ? undefined : month;
 };
 
 function dayTotals(list: readonly DiaryEntry[], now: string, days: number) {
@@ -102,7 +105,7 @@ function Muscles({ list, now }: { list: readonly Workout[]; now: string }) {
   const levels = Object.fromEntries(sets.map(([muscle, value]) => [muscle, value / most]));
   return (
     <>
-      <h2 className="heading">Mușchi, ultimele 7 zile</h2>
+      <h2 className="heading">{say('Muscles, last 7 days', 'Mușchi, ultimele 7 zile')}</h2>
       <div className="worked muscles">
         <BodyMap levels={levels} />
         <ul>
@@ -110,7 +113,9 @@ function Muscles({ list, now }: { list: readonly Workout[]; now: string }) {
             <li key={muscle}>
               <span>{MUSCLES[muscle]}</span>
               <span className="soft">
-                {value % 1 ? `${formatNumber(value)} serii` : count(value, 'serie', 'serii')}
+                {value % 1
+                  ? `${formatNumber(value)} ${say('sets', 'serii')}`
+                  : count(value, say('set', 'serie'), say('sets', 'serii'))}
               </span>
               <i>
                 <i style={{ transform: `scaleX(${value / most})` }} />
@@ -119,7 +124,12 @@ function Muscles({ list, now }: { list: readonly Workout[]; now: string }) {
           ))}
         </ul>
       </div>
-      <p className="note small">Mușchii care doar ajută la un exercițiu se numără pe jumătate.</p>
+      <p className="note small">
+        {say(
+          'Muscles that only help in an exercise count as half.',
+          'Mușchii care doar ajută la un exercițiu se numără pe jumătate.',
+        )}
+      </p>
     </>
   );
 }
@@ -158,12 +168,16 @@ function Food({ now, days }: { now: string; days: number }) {
       }));
   return (
     <>
-      <h2 className="heading">Calorii pe zi</h2>
+      <h2 className="heading">{say('Calories per day', 'Calorii pe zi')}</h2>
       <BarChart
-        title={daily ? 'Caloriile din fiecare zi' : 'Media zilnică de calorii, pe săptămâni'}
+        title={
+          daily
+            ? say('Calories on each day', 'Caloriile din fiecare zi')
+            : say('Average daily calories, by week', 'Media zilnică de calorii, pe săptămâni')
+        }
         points={points}
         goal={target.kcal}
-        format={(value) => (value ? `${formatWhole(value)} kcal` : 'Nenotat')}
+        format={(value) => (value ? `${formatWhole(value)} kcal` : say('Not logged', 'Nenotat'))}
         axis={(value) => formatWhole(value)}
         labels={
           daily
@@ -174,14 +188,20 @@ function Food({ now, days }: { now: string; days: number }) {
           whole.length
             ? {
                 value: `${formatWhole(mean(whole, 'kcal'))} kcal`,
-                text: `în medie, ${formatWhole(mean(whole, 'protein'))} g proteine`,
+                text: say(
+                  `on average, ${formatWhole(mean(whole, 'protein'))} g protein`,
+                  `în medie, ${formatWhole(mean(whole, 'protein'))} g proteine`,
+                ),
               }
             : undefined
         }
       />
       <p className="note small under-chart">
-        Linia întreruptă e ținta de azi, {formatWhole(target.kcal)} kcal.
-        {!daily && ' O coloană e media unei săptămâni.'}
+        {say(
+          `The dashed line is today's target, ${formatWhole(target.kcal)} kcal.`,
+          `Linia întreruptă e ținta de azi, ${formatWhole(target.kcal)} kcal.`,
+        )}
+        {!daily && say(' Each bar is the average of a week.', ' O coloană e media unei săptămâni.')}
       </p>
     </>
   );
@@ -198,17 +218,17 @@ function Weight({ from }: { from: string }) {
   return (
     <>
       <h2 className="heading">
-        Greutate
+        {say('Weight', 'Greutate')}
         <IconButton
           icon="add"
-          label="Notează greutatea"
+          label={say('Log your weight', 'Notează greutatea')}
           onClick={() => openMeasure('weight')}
           accent
         />
       </h2>
       {points.length > 0 && last ? (
         <LineChart
-          title="Greutatea corpului"
+          title={say('Body weight', 'Greutatea corpului')}
           points={points.map((entry) => ({
             label: formatDayShort(entry.day),
             value: shownValue('weight', entry.value, units),
@@ -219,7 +239,7 @@ function Weight({ from }: { from: string }) {
             points.length > 1
               ? {
                   value: `${formatShort(shownValue('weight', last.value, units))} ${units}`,
-                  text: `${change > 0 ? '+' : '−'}${formatShort(Math.abs(change))} ${units} în perioada aleasă`,
+                  text: `${change > 0 ? '+' : '−'}${formatShort(Math.abs(change))} ${units} ${say('in this period', 'în perioada aleasă')}`,
                 }
               : undefined
           }
@@ -227,8 +247,11 @@ function Weight({ from }: { from: string }) {
       ) : (
         <p className="note">
           {weights.length
-            ? 'Nicio măsurătoare în perioada aleasă.'
-            : 'Notează-ți greutatea o dată pe săptămână și vezi aici cum se schimbă.'}
+            ? say('No measurements in this period.', 'Nicio măsurătoare în perioada aleasă.')
+            : say(
+                'Log your weight once a week and see here how it changes.',
+                'Notează-ți greutatea o dată pe săptămână și vezi aici cum se schimbă.',
+              )}
         </p>
       )}
     </>
@@ -241,7 +264,7 @@ function Measures() {
   const kinds = (Object.keys(MEASURES) as MeasureKind[]).filter((kind) => kind !== 'weight');
   return (
     <>
-      <h2 className="heading">Măsurători</h2>
+      <h2 className="heading">{say('Measurements', 'Măsurători')}</h2>
       <div className="lines">
         {kinds.map((kind) => {
           const last = list.findLast((entry) => entry.kind === kind);
@@ -252,9 +275,9 @@ function Measures() {
               className="row"
               onClick={() => (last ? openMeasures(kind) : openMeasure(kind))}
             >
-              <span className="grow">{MEASURES[kind].name}</span>
+              <span className="grow">{MEASURES[kind]}</span>
               <span className="end">
-                {last ? `${formatShort(last.value)} ${unitOf(kind, units)}` : 'Notează'}
+                {last ? `${formatShort(last.value)} ${unitOf(kind, units)}` : say('Log', 'Notează')}
               </span>
               <Icon name="chevron_right" size={20} />
             </button>
@@ -262,7 +285,7 @@ function Measures() {
         })}
       </div>
       <button type="button" className="row all-weights" onClick={() => openMeasures('weight')}>
-        Toate greutățile notate
+        {say('All logged weights', 'Toate greutățile notate')}
       </button>
     </>
   );
@@ -277,13 +300,20 @@ function MeasuresPage({ kind, close }: { kind: MeasureKind; close: () => void })
   const unit = unitOf(kind, units);
   return (
     <Screen
-      title={MEASURES[kind].name}
+      title={MEASURES[kind]}
       back={close}
-      actions={<IconButton icon="add" label="Notează" onClick={() => openMeasure(kind)} accent />}
+      actions={
+        <IconButton
+          icon="add"
+          label={say('Log', 'Notează')}
+          onClick={() => openMeasure(kind)}
+          accent
+        />
+      }
     >
       {list.length > 1 && (
         <LineChart
-          title={MEASURES[kind].name}
+          title={MEASURES[kind]}
           points={list.map((entry) => ({
             label: formatDayShort(entry.day),
             value: shownValue(kind, entry.value, units),
@@ -293,7 +323,13 @@ function MeasuresPage({ kind, close }: { kind: MeasureKind; close: () => void })
         />
       )}
       {list.length === 0 && (
-        <Empty title="Nimic notat" text="Apasă pe plus ca să scrii prima măsurătoare." />
+        <Empty
+          title={say('Nothing logged', 'Nimic notat')}
+          text={say(
+            'Tap the plus to add your first measurement.',
+            'Apasă pe plus ca să scrii prima măsurătoare.',
+          )}
+        />
       )}
       <div className="lines measures">
         {[...list].reverse().map((entry) => (
@@ -326,25 +362,40 @@ export function ProgressScreen() {
 
   return (
     <Screen
-      title="Progres"
-      actions={<IconButton icon="settings" label="Setări" onClick={openSettings} />}
+      title={say('Progress', 'Progres')}
+      actions={
+        <IconButton icon="settings" label={say('Settings', 'Setări')} onClick={openSettings} />
+      }
     >
-      <Segments label="Perioada" value={span} options={SPANS} onChange={setSpan} />
-      <h2 className="heading">Antrenamente pe săptămână</h2>
+      <Segments
+        label={say('Period', 'Perioada')}
+        value={span}
+        options={SPANS()}
+        onChange={setSpan}
+      />
+      <h2 className="heading">{say('Workouts per week', 'Antrenamente pe săptămână')}</h2>
       <BarChart
-        title="Câte antrenamente ai făcut în fiecare săptămână"
+        title={say(
+          'How many workouts you did each week',
+          'Câte antrenamente ai făcut în fiecare săptămână',
+        )}
         points={weeks.map((week) => ({ label: weekLabel(week.monday), value: week.times }))}
         goal={weeklyGoal}
-        format={(value) => count(value, 'antrenament', 'antrenamente')}
+        format={(value) =>
+          count(value, say('workout', 'antrenament'), say('workouts', 'antrenamente'))
+        }
         axis={(value) => (value % 1 ? '' : String(value))}
         labels={monthLabels(mondays)}
-        summary={{ value: `${thisWeek} din ${weeklyGoal}`, text: 'săptămâna aceasta' }}
+        summary={{
+          value: `${thisWeek} ${say('of', 'din')} ${weeklyGoal}`,
+          text: say('this week', 'săptămâna aceasta'),
+        }}
       />
       {weeks.some((week) => week.kg > 0) && (
         <>
-          <h2 className="heading">Volum pe săptămână</h2>
+          <h2 className="heading">{say('Volume per week', 'Volum pe săptămână')}</h2>
           <BarChart
-            title="Kilogramele ridicate în fiecare săptămână"
+            title={say('Weight lifted each week', 'Kilogramele ridicate în fiecare săptămână')}
             points={weeks.map((week) => ({
               label: weekLabel(week.monday),
               value: Math.round(toUnits(week.kg, units)),

@@ -2,7 +2,7 @@ import { addDays, dateOf, dayOf } from '../core/dates.ts';
 import { newId } from '../core/id.ts';
 import { amountOf, recipePortion } from '../core/nutrition.ts';
 import type { DiaryEntry, Food, MealSlot, Nutrients, Recipe } from '../core/types.ts';
-import { FOODS } from './foods.ts';
+import { listedFood } from './foods.ts';
 import { diary, foods, recipes } from './store.ts';
 
 export interface Place {
@@ -21,10 +21,11 @@ function momentOf({ day, slot }: Place, now = Date.now()): number {
 
 const base = (place: Place) => ({ id: newId(), ...place, at: momentOf(place) });
 
-const listed = new Map(FOODS.map((food) => [food.id, food]));
-
 export const foodOf = (id: string | undefined): Food | undefined =>
-  id === undefined ? undefined : (foods.find(id) ?? listed.get(id));
+  id === undefined ? undefined : (foods.find(id) ?? listedFood(id));
+
+/** Foods of the built-in list follow the language of the app, also in days written before. */
+export const entryName = (entry: DiaryEntry) => listedFood(entry.foodId)?.name ?? entry.name;
 
 export function eat(food: Food, grams: number, place: Place): DiaryEntry {
   // A product found online is kept, so next time it works without internet.

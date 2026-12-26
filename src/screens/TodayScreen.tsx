@@ -8,9 +8,10 @@ import {
   formatWhole,
   nameOfDay,
 } from '../core/format.ts';
+import { say } from '../core/language.ts';
 import { sum } from '../core/nutrition.ts';
 import type { DiaryEntry, MealSlot, Nutrients, Template } from '../core/types.ts';
-import { copyFromDayBefore, mealOf, saveAsRecipe } from '../data/meals.ts';
+import { copyFromDayBefore, entryName, mealOf, saveAsRecipe } from '../data/meals.ts';
 import { active, diary, measurements, settings, templates, workouts } from '../data/store.ts';
 import { Icon, IconButton } from '../ui/Icon.tsx';
 import { openMenu, openSheet, toast } from '../ui/layers.tsx';
@@ -44,7 +45,7 @@ function Ring({ eaten, target }: { eaten: number; target: number }) {
       </svg>
       <p>
         <b>{formatWhole(Math.abs(left))}</b>
-        <span>{left >= 0 ? 'kcal rămase' : 'kcal peste'}</span>
+        <span>{left >= 0 ? say('kcal left', 'kcal rămase') : say('kcal over', 'kcal peste')}</span>
       </p>
     </div>
   );
@@ -67,15 +68,18 @@ function Macro({ label, value, target }: { label: string; value: number; target:
 
 function Energy({ total, target }: { total: Nutrients; target: Nutrients }) {
   return (
-    <section className="card energy" aria-label="Calorii și macronutrienți">
+    <section
+      className="card energy"
+      aria-label={say('Calories and macros', 'Calorii și macronutrienți')}
+    >
       <Ring eaten={total.kcal} target={target.kcal} />
       <div className="macros">
-        <Macro label="Proteine" value={total.protein} target={target.protein} />
-        <Macro label="Carbohidrați" value={total.carbs} target={target.carbs} />
-        <Macro label="Grăsimi" value={total.fat} target={target.fat} />
+        <Macro label={say('Protein', 'Proteine')} value={total.protein} target={target.protein} />
+        <Macro label={say('Carbs', 'Carbohidrați')} value={total.carbs} target={target.carbs} />
+        <Macro label={say('Fat', 'Grăsimi')} value={total.fat} target={target.fat} />
       </div>
       <p className="eaten">
-        {formatWhole(total.kcal)} din {formatWhole(target.kcal)} kcal
+        {formatWhole(total.kcal)} {say('of', 'din')} {formatWhole(target.kcal)} kcal
       </p>
     </section>
   );
@@ -86,40 +90,52 @@ function Meal({ day, slot, list }: { day: string; slot: MealSlot; list: DiaryEnt
   const before = diary.use().some((one) => one.slot === slot && one.day === addDays(day, -1));
   const copy = () => {
     const copies = copyFromDayBefore(place);
-    toast(`Am copiat ${count(copies.length, 'aliment', 'alimente')}.`, {
-      label: 'Anulează',
-      run: () => diary.remove(...copies.map((entry) => entry.id)),
-    });
+    toast(
+      `${say('Copied', 'Am copiat')} ${count(copies.length, say('food', 'aliment'), say('foods', 'alimente'))}.`,
+      {
+        label: say('Undo', 'Anulează'),
+        run: () => diary.remove(...copies.map((entry) => entry.id)),
+      },
+    );
   };
   const menu = () =>
     openMenu(SLOTS[slot], [
-      before && { icon: 'content_copy', label: 'Copiază din ziua dinainte', run: copy },
+      before && {
+        icon: 'content_copy',
+        label: say('Copy from the day before', 'Copiază din ziua dinainte'),
+        run: copy,
+      },
       {
         icon: 'menu_book',
-        label: 'Salvează masa ca rețetă',
+        label: say('Save meal as recipe', 'Salvează masa ca rețetă'),
         run: () =>
           openSheet((close) => (
             <NoteSheet
               close={close}
-              title="Rețetă nouă"
-              label="Nume"
+              title={say('New recipe', 'Rețetă nouă')}
+              label={say('Name', 'Nume')}
               lines={false}
               value=""
               save={(name) => {
                 saveAsRecipe(name.trim() || SLOTS[slot], list);
-                toast('Rețeta a fost salvată. O găsești când adaugi mâncare.');
+                toast(
+                  say(
+                    'Recipe saved. You will find it when you add food.',
+                    'Rețeta a fost salvată. O găsești când adaugi mâncare.',
+                  ),
+                );
               }}
             />
           )),
       },
       {
         icon: 'delete',
-        label: 'Golește masa',
+        label: say('Clear the meal', 'Golește masa'),
         bad: true,
         run: () => {
           diary.remove(...list.map((entry) => entry.id));
-          toast(`${SLOTS[slot]}: am șters tot.`, {
-            label: 'Anulează',
+          toast(`${SLOTS[slot]}: ${say('everything deleted.', 'am șters tot.')}`, {
+            label: say('Undo', 'Anulează'),
             run: () => diary.put(...list),
           });
         },
@@ -132,14 +148,18 @@ function Meal({ day, slot, list }: { day: string; slot: MealSlot; list: DiaryEnt
         {list.length > 0 && (
           <>
             <span>{formatWhole(sum(list).kcal)} kcal</span>
-            <IconButton icon="more_vert" label={`Opțiuni pentru ${SLOTS[slot]}`} onClick={menu} />
+            <IconButton
+              icon="more_vert"
+              label={say(`Options for ${SLOTS[slot]}`, `Opțiuni pentru ${SLOTS[slot]}`)}
+              onClick={menu}
+            />
           </>
         )}
       </header>
       {list.map((entry) => (
         <button key={entry.id} type="button" className="meal-row" onClick={() => openEntry(entry)}>
           <span className="grow">
-            {entry.name}
+            {entryName(entry)}
             <small>{amountText(entry)}</small>
           </span>
           <span>{formatWhole(entry.kcal)}</span>
@@ -147,12 +167,15 @@ function Meal({ day, slot, list }: { day: string; slot: MealSlot; list: DiaryEnt
       ))}
       <div className="meal-foot">
         <button type="button" className="text-button" onClick={() => openFood(place)}>
-          Adaugă
-          <span className="unseen"> la {SLOTS[slot]}</span>
+          {say('Add', 'Adaugă')}
+          <span className="unseen">
+            {' '}
+            {say('to', 'la')} {SLOTS[slot]}
+          </span>
         </button>
         {list.length === 0 && before && (
           <button type="button" className="text-button" onClick={copy}>
-            Ca în ziua dinainte
+            {say('Same as the day before', 'Ca în ziua dinainte')}
           </button>
         )}
       </div>
@@ -177,7 +200,7 @@ function Training({ day }: { day: string }) {
   if (day !== now && done.length === 0) return null;
   return (
     <>
-      <h2 className="heading">Antrenament</h2>
+      <h2 className="heading">{say('Workout', 'Antrenament')}</h2>
       {done.map((workout) => (
         <button
           key={workout.id}
@@ -202,14 +225,14 @@ function Training({ day }: { day: string }) {
             onClick={() => (running ? openWorkout() : beginWorkout(next))}
           >
             {running
-              ? 'Continuă antrenamentul'
+              ? say('Resume workout', 'Continuă antrenamentul')
               : next
-                ? `Începe ${next.name}`
-                : 'Începe antrenamentul'}
+                ? say(`Start ${next.name}`, `Începe ${next.name}`)
+                : say('Start workout', 'Începe antrenamentul')}
           </button>
           {!running && next && (
             <button type="button" className="text-button" onClick={() => beginWorkout()}>
-              Începe unul gol
+              {say('Start an empty one', 'Începe unul gol')}
             </button>
           )}
         </div>
@@ -226,16 +249,18 @@ function Weight({ day }: { day: string }) {
     <button type="button" className="card trained-row" onClick={() => openMeasure('weight', day)}>
       <Icon name="scale" />
       <span className="grow">
-        <b>{last ? formatWeight(last.value, units) : 'Greutatea ta'}</b>
+        <b>{last ? formatWeight(last.value, units) : say('Your weight', 'Greutatea ta')}</b>
         <small>
           {last
             ? last.day === day
-              ? 'Notat în această zi'
-              : `Din ${formatDay(last.day).toLowerCase()}`
-            : 'Încă nenotată'}
+              ? say('Logged on this day', 'Notat în această zi')
+              : say(`From ${formatDay(last.day)}`, `Din ${formatDay(last.day).toLowerCase()}`)
+            : say('Not logged yet', 'Încă nenotată')}
         </small>
       </span>
-      <span className="link">{last?.day === day ? 'Schimbă' : 'Notează'}</span>
+      <span className="link">
+        {last?.day === day ? say('Edit', 'Schimbă') : say('Log', 'Notează')}
+      </span>
     </button>
   );
 }
@@ -258,17 +283,17 @@ export function TodayScreen() {
         <>
           {day !== now && (
             <button type="button" className="text-button" onClick={() => setChosen(undefined)}>
-              Azi
+              {say('Today', 'Azi')}
             </button>
           )}
           <IconButton
             icon="chevron_left"
-            label="Ziua dinainte"
+            label={say('Previous day', 'Ziua dinainte')}
             onClick={() => go(addDays(day, -1))}
           />
           <IconButton
             icon="chevron_right"
-            label="Ziua următoare"
+            label={say('Next day', 'Ziua următoare')}
             disabled={day >= addDays(now, 1)}
             onClick={() => go(addDays(day, 1))}
           />
@@ -283,19 +308,19 @@ export function TodayScreen() {
           ref={picker}
           type="date"
           tabIndex={-1}
-          aria-label="Alege ziua"
+          aria-label={say('Choose the day', 'Alege ziua')}
           value={day}
           max={addDays(now, 1)}
           onChange={(event) => event.target.value && go(event.target.value)}
         />
       </button>
       <Energy total={sum(entries)} target={target} />
-      <h2 className="heading">Mese</h2>
+      <h2 className="heading">{say('Meals', 'Mese')}</h2>
       {SLOT_ORDER.map((slot) => (
         <Meal key={slot} day={day} slot={slot} list={mealOf(entries, { day, slot })} />
       ))}
       <Training day={day} />
-      <h2 className="heading">Greutate</h2>
+      <h2 className="heading">{say('Weight', 'Greutate')}</h2>
       <Weight day={day} />
     </Screen>
   );

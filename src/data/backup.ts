@@ -1,5 +1,6 @@
 import { dayOf } from '../core/dates.ts';
 import { formatTime } from '../core/format.ts';
+import { languageNow, say } from '../core/language.ts';
 import type { Settings } from '../core/types.ts';
 import type { NewFile } from '../native/files.ts';
 import { database, TABLES } from './db.ts';
@@ -39,16 +40,27 @@ export function readBackup(text: string): Backup {
   try {
     file = JSON.parse(text);
   } catch {
-    throw new Error('Fișierul nu este o copie Kilo.');
+    throw new Error(say('This file is not a Kilo backup.', 'Fișierul nu este o copie Kilo.'));
   }
-  if (file?.app !== 'kilo' || !file.data) throw new Error('Fișierul nu este o copie Kilo.');
+  if (file?.app !== 'kilo' || !file.data)
+    throw new Error(say('This file is not a Kilo backup.', 'Fișierul nu este o copie Kilo.'));
   if ((file.version ?? 0) > VERSION) {
-    throw new Error('Copia a fost făcută cu o versiune mai nouă. Actualizează întâi aplicația.');
+    throw new Error(
+      say(
+        'This backup was made with a newer version. Update the app first.',
+        'Copia a fost făcută cu o versiune mai nouă. Actualizează întâi aplicația.',
+      ),
+    );
   }
   for (const table of TABLES) {
     const rows = file.data[table] ?? [];
     if (!Array.isArray(rows) || !rows.every(SHAPES[table])) {
-      throw new Error('Copia este incompletă, așa că nu am schimbat nimic.');
+      throw new Error(
+        say(
+          'The backup is incomplete, so nothing was changed.',
+          'Copia este incompletă, așa că nu am schimbat nimic.',
+        ),
+      );
     }
   }
   return { savedAt: file.savedAt ?? '', settings: file.settings ?? {}, data: file.data };
@@ -64,7 +76,10 @@ export async function restoreBackup(backup: Backup): Promise<void> {
     for (const row of backup.data[table] ?? []) store.put(row);
   }
   change.objectStore('single').clear();
-  change.objectStore('single').put({ ...backup.settings, welcomed: true }, 'settings');
+  // Backups from before there were two languages say nothing about it, so it stays as it is.
+  change
+    .objectStore('single')
+    .put({ language: languageNow(), ...backup.settings, welcomed: true }, 'settings');
   await change.done;
   await load();
 }
@@ -79,7 +94,18 @@ const cell = (value: string | number | undefined) => {
 /** One row for each set, for a spreadsheet. */
 export function makeCsv(now = Date.now()): NewFile {
   const rows = [
-    ['Data', 'Antrenament', 'Exercițiu', 'Serie', 'Tip', 'Kg', 'Repetări', 'Secunde', 'Km', 'RPE'],
+    [
+      say('Date', 'Data'),
+      say('Workout', 'Antrenament'),
+      say('Exercise', 'Exercițiu'),
+      say('Set', 'Serie'),
+      say('Type', 'Tip'),
+      'Kg',
+      say('Reps', 'Repetări'),
+      say('Seconds', 'Secunde'),
+      'Km',
+      'RPE',
+    ],
     ...workouts
       .get()
       .flatMap((workout) =>
@@ -101,5 +127,9 @@ export function makeCsv(now = Date.now()): NewFile {
   ];
   // The mark at the beginning tells Excel that the file has Romanian letters.
   const text = `\uFEFF${rows.map((row) => row.map(cell).join(',')).join('\r\n')}\r\n`;
-  return { name: `kilo-antrenamente-${dayOf(now)}.csv`, type: 'text/csv', text };
+  return {
+    name: `kilo-${say('workouts', 'antrenamente')}-${dayOf(now)}.csv`,
+    type: 'text/csv',
+    text,
+  };
 }

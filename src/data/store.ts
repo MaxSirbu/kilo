@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { setLanguage } from '../core/language.ts';
 import type {
   ActiveWorkout,
   DiaryEntry,
@@ -87,6 +88,7 @@ export const DEFAULTS: Settings = {
   target: { kcal: 2200, protein: 130, carbs: 266, fat: 68 },
   targetByHand: false,
   units: 'kg',
+  language: 'en',
   theme: 'system',
   rest: 120,
   plates: [25, 20, 15, 10, 5, 2.5, 1.25],
@@ -107,6 +109,7 @@ export const measurements = table<Measurement>('measurements', (a, b) =>
   a.day < b.day ? -1 : a.day > b.day ? 1 : 0,
 );
 export const settings = single<Settings>('settings', DEFAULTS);
+settings.subscribe(() => setLanguage(settings.get().language));
 export const active = single<ActiveWorkout | null>('active', null);
 
 export const ALL = {

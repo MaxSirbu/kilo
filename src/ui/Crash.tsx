@@ -1,4 +1,5 @@
 import { Component, type ReactNode } from 'react';
+import { say } from '../core/language.ts';
 import { makeBackup } from '../data/backup.ts';
 import { saveFile } from '../native/files.ts';
 
@@ -15,14 +16,24 @@ export class Crash extends Component<{ children: ReactNode }, { broken: boolean 
     const save = async () => saveFile(await makeBackup());
     return (
       <main className="crash">
-        <h1>Ceva nu a mers</h1>
-        <p>Datele tale sunt în continuare pe telefon. Deschide din nou aplicația.</p>
+        <h1>{say('Something went wrong', 'Ceva nu a mers')}</h1>
+        <p>
+          {say(
+            'Your data is still on the phone. Open the app again.',
+            'Datele tale sunt în continuare pe telefon. Deschide din nou aplicația.',
+          )}
+        </p>
         <button type="button" className="button" onClick={() => window.location.reload()}>
-          Deschide din nou
+          {say('Open again', 'Deschide din nou')}
         </button>
-        <p>Dacă se repetă, fă o copie a datelor înainte de orice altceva.</p>
+        <p>
+          {say(
+            'If it happens again, make a backup before anything else.',
+            'Dacă se repetă, fă o copie a datelor înainte de orice altceva.',
+          )}
+        </p>
         <button type="button" className="button plain" onClick={save}>
-          Fă o copie
+          {say('Make a backup', 'Fă o copie')}
         </button>
       </main>
     );

@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { say } from '../core/language.ts';
 import { createStore } from '../data/store.ts';
 import { Icon, IconButton, type IconName } from './Icon.tsx';
 
@@ -183,7 +184,7 @@ export function Sheet({
         <div>
           <h2 className="clip">{title}</h2>
           {action}
-          <IconButton icon="close" label="Închide" onClick={close} />
+          <IconButton icon="close" label={say('Close', 'Închide')} onClick={close} />
         </div>
       </div>
       <div className="sheet-body">{children}</div>
@@ -245,7 +246,7 @@ function QuestionBox({
       <p>{question.text}</p>
       <div className="answers">
         <button type="button" className="button plain" onClick={close}>
-          {question.no ?? 'Renunță'}
+          {question.no ?? say('Cancel', 'Renunță')}
         </button>
         <button type="button" className={question.bad ? 'button bad' : 'button'} onClick={answer}>
           {question.yes}

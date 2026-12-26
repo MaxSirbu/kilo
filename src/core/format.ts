@@ -1,14 +1,35 @@
 import { addDays, dateOf } from './dates.ts';
+import { languageNow, say } from './language.ts';
 
 const LB = 2.204_622_621_8;
 
-const whole = new Intl.NumberFormat('ro-RO', { maximumFractionDigits: 0 });
-const short = new Intl.NumberFormat('ro-RO', { maximumFractionDigits: 1 });
-const exact = new Intl.NumberFormat('ro-RO', { maximumFractionDigits: 2 });
+/** Every way of writing numbers and dates, made once for each language. */
+const formatsFor = (locale: string) => {
+  const number = (options: Intl.NumberFormatOptions) => new Intl.NumberFormat(locale, options);
+  const date = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, options);
+  return {
+    whole: number({ maximumFractionDigits: 0 }),
+    short: number({ maximumFractionDigits: 1 }),
+    exact: number({ maximumFractionDigits: 2 }),
+    field: number({ maximumFractionDigits: 2, useGrouping: false }),
+    dayLong: date({ weekday: 'long', day: 'numeric', month: 'long' }),
+    dayShort: date({ day: 'numeric', month: 'short' }),
+    dayYear: date({ day: 'numeric', month: 'short', year: 'numeric' }),
+    monthLong: date({ month: 'long', year: 'numeric' }),
+    monthShort: date({ month: 'short' }),
+    time: date({ hour: '2-digit', minute: '2-digit' }),
+  };
+};
+// British dates: the day before the month and 24 hours, the same as in Romanian.
+const FORMATS = { en: formatsFor('en-GB'), ro: formatsFor('ro-RO') };
+const formats = () => FORMATS[languageNow()];
 
-export const formatWhole = (value: number) => whole.format(Math.round(value) || 0);
-export const formatShort = (value: number) => short.format(value);
-export const formatNumber = (value: number) => exact.format(value);
+export const formatWhole = (value: number) => formats().whole.format(Math.round(value) || 0);
+export const formatShort = (value: number) => formats().short.format(value);
+export const formatNumber = (value: number) => formats().exact.format(value);
+/** Without the mark between thousands, for a number that is typed. */
+export const formatForField = (value: number) => formats().field.format(value);
+export const decimalMark = () => say('.', ',');
 
 export type Units = 'kg' | 'lb';
 
@@ -48,39 +69,28 @@ export function formatDuration(seconds: number): string {
   return rest ? `${Math.floor(minutes / 60)} h ${rest} min` : `${minutes / 60} h`;
 }
 
-const dayLong = new Intl.DateTimeFormat('ro-RO', {
-  weekday: 'long',
-  day: 'numeric',
-  month: 'long',
-});
-const dayShort = new Intl.DateTimeFormat('ro-RO', { day: 'numeric', month: 'short' });
-const dayYear = new Intl.DateTimeFormat('ro-RO', {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-});
-const monthLong = new Intl.DateTimeFormat('ro-RO', { month: 'long', year: 'numeric' });
-const time = new Intl.DateTimeFormat('ro-RO', { hour: '2-digit', minute: '2-digit' });
-
 export const capital = (text: string) => text.charAt(0).toLocaleUpperCase('ro') + text.slice(1);
 
-export const formatDay = (day: string) => capital(dayLong.format(dateOf(day)));
-export const formatDayShort = (day: string) => dayShort.format(dateOf(day));
-export const formatDayYear = (day: string) => dayYear.format(dateOf(day));
-export const formatMonth = (month: string) => capital(monthLong.format(dateOf(`${month}-01`)));
-export const formatTime = (at: number) => time.format(at);
+export const formatDay = (day: string) => capital(formats().dayLong.format(dateOf(day)));
+export const formatDayShort = (day: string) => formats().dayShort.format(dateOf(day));
+export const formatDayYear = (day: string) => formats().dayYear.format(dateOf(day));
+export const formatMonth = (month: string) =>
+  capital(formats().monthLong.format(dateOf(`${month}-01`)));
+export const formatMonthShort = (day: string) =>
+  formats().monthShort.format(dateOf(day)).replace('.', '');
+export const formatTime = (at: number) => formats().time.format(at);
 
 export function nameOfDay(day: string, today: string): string {
-  if (day === today) return 'Azi';
-  if (day === addDays(today, -1)) return 'Ieri';
-  if (day === addDays(today, 1)) return 'Mâine';
+  if (day === today) return say('Today', 'Azi');
+  if (day === addDays(today, -1)) return say('Yesterday', 'Ieri');
+  if (day === addDays(today, 1)) return say('Tomorrow', 'Mâine');
   return formatDayShort(day);
 }
 
-/** Romanian says "2 serii" but "20 de serii". */
+/** A number with its word. Romanian says "2 serii" but "20 de serii". */
 export function count(value: number, one: string, many: string): string {
   if (value === 1) return `1 ${one}`;
   const tail = value % 100;
-  const link = value !== 0 && (tail === 0 || tail >= 20) ? ' de' : '';
-  return `${whole.format(value)}${link} ${many}`;
+  const link = languageNow() === 'ro' && value !== 0 && (tail === 0 || tail >= 20) ? ' de' : '';
+  return `${formatWhole(value)}${link} ${many}`;
 }

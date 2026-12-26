@@ -1,4 +1,5 @@
 import { type ComponentType, useEffect, useState } from 'react';
+import { say } from './core/language.ts';
 import { followRest } from './data/rest.ts';
 import { active, createStore, settings } from './data/store.ts';
 import { matchBars, whenBackPressed } from './native/phone.ts';
@@ -13,17 +14,25 @@ import { MiniWorkout, openWorkout, RestWatcher } from './screens/WorkoutPage.tsx
 import { Icon, type IconName } from './ui/Icon.tsx';
 import { goBack, Layers, Toasts, useCovered } from './ui/layers.tsx';
 
-const TABS: [id: string, label: string, icon: IconName, page: ComponentType][] = [
-  ['today', 'Azi', 'today', TodayScreen],
-  ['train', 'Antrenament', 'fitness_center', TrainScreen],
-  ['history', 'Istoric', 'history', HistoryScreen],
-  ['exercises', 'Exerciții', 'format_list_bulleted', ExercisesScreen],
-  ['progress', 'Progres', 'monitoring', ProgressScreen],
+const TABS = (): [id: string, label: string, icon: IconName, page: ComponentType][] => [
+  ['today', say('Today', 'Azi'), 'today', TodayScreen],
+  ['train', say('Workout', 'Antrenament'), 'fitness_center', TrainScreen],
+  ['history', say('History', 'Istoric'), 'history', HistoryScreen],
+  ['exercises', say('Exercises', 'Exerciții'), 'format_list_bulleted', ExercisesScreen],
+  ['progress', say('Progress', 'Progres'), 'monitoring', ProgressScreen],
 ];
 
 export const tab = createStore('today');
 
 const dark = window.matchMedia('(prefers-color-scheme: dark)');
+
+/** The screen reader of the phone needs to know which language it reads. */
+function useLanguage() {
+  const { language } = settings.use();
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
+}
 
 function useTheme() {
   const { theme } = settings.use();
@@ -44,6 +53,7 @@ function useTheme() {
 
 export function App() {
   useTheme();
+  useLanguage();
   const { welcomed } = settings.use();
   const now = tab.use();
   const covered = useCovered();
@@ -58,7 +68,7 @@ export function App() {
     if (active.get()) openWorkout();
     whenBackPressed(() => {
       if (goBack()) return true;
-      const first = TABS[0]?.[0] ?? '';
+      const first = TABS()[0]?.[0] ?? '';
       if (tab.get() === first) return false;
       tab.set(first);
       return true;
@@ -70,7 +80,7 @@ export function App() {
       {welcomed ? (
         <div className="app" inert={covered}>
           <main className="tab-pages">
-            {TABS.map(
+            {TABS().map(
               ([id, , , Page]) =>
                 visited.includes(id) && (
                   <div key={id} hidden={id !== now}>
@@ -80,8 +90,8 @@ export function App() {
             )}
           </main>
           <MiniWorkout />
-          <nav className="tabs" aria-label="Părțile aplicației">
-            {TABS.map(([id, label, icon]) => (
+          <nav className="tabs" aria-label={say('Main sections', 'Părțile aplicației')}>
+            {TABS().map(([id, label, icon]) => (
               <button
                 key={id}
                 type="button"

@@ -1,6 +1,7 @@
 import { App } from '@capacitor/app';
 import { Capacitor, registerPlugin, SystemBars, SystemBarsStyle } from '@capacitor/core';
 import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics';
+import { type Language, languageNow } from '../core/language.ts';
 
 /** What the phone does and a browser cannot. In a browser these calls do nothing. */
 
@@ -34,7 +35,12 @@ export function whenBackPressed(back: () => boolean) {
 interface RestPlugin {
   allowed(): Promise<{ allowed: boolean }>;
   ask(): Promise<{ allowed: boolean }>;
-  start(options: { until: number; next: string; sound: boolean }): Promise<void>;
+  start(options: {
+    until: number;
+    next: string;
+    sound: boolean;
+    language: Language;
+  }): Promise<void>;
   stop(): Promise<void>;
 }
 
@@ -49,7 +55,7 @@ export async function askForRest(): Promise<boolean> {
 
 /** Shows the countdown in the notifications and rings at the end, with the screen off too. */
 export function startRest(until: number, next: string, sound: boolean) {
-  if (isPhone) quietly(Rest.start({ until, next, sound }));
+  if (isPhone) quietly(Rest.start({ until, next, sound, language: languageNow() }));
 }
 
 export function stopRestAlarm() {

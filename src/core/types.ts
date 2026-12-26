@@ -1,3 +1,5 @@
+import type { Language } from './language.ts';
+
 /** Everything the app remembers. Weights are always kilograms, distances kilometres, times seconds. */
 
 export type SetKind = 'normal' | 'warmup' | 'drop' | 'failure';
@@ -182,6 +184,7 @@ export interface Settings {
   target: Nutrients;
   targetByHand: boolean;
   units: 'kg' | 'lb';
+  language: Language;
   theme: 'system' | 'light' | 'dark';
   rest: number;
   /** Plates in the gym, in kilograms. */

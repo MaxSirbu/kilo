@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Kilo</string>
-    <string name="rest_running">Pauză</string>
-    <string name="rest_over">Pauza s-a terminat</string>
-    <string name="channel_running">Numărătoarea pauzei</string>
-    <string name="channel_over">Sfârșitul pauzei</string>
-    <string name="channel_over_silent">Sfârșitul pauzei, fără sunet</string>
+    <string name="app_name" translatable="false">Kilo</string>
+    <string name="rest_running">Rest</string>
+    <string name="rest_over">Rest is over</string>
+    <string name="channel_running">Rest countdown</string>
+    <string name="channel_over">End of rest</string>
+    <string name="channel_over_silent">End of rest, without sound</string>
 </resources>

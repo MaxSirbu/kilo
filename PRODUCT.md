@@ -32,7 +32,7 @@ One day, one page: the kilograms lifted, the kilograms on the scale and the kilo
 
 ## Capabilities and Constraints
 
-- Interface in Romanian. Exercise names in English as in Strong, "Bench Press (Barbell)"; the search also understands Romanian words.
+- Interface in English by default, Romanian from Settings. Exercise names in English as in Strong, "Bench Press (Barbell)"; the search understands both languages.
 - Food: barcode scanning, macronutrients with their own targets, saved meals and recipes, a daily target computed from height, weight, age and goal, which can be changed by hand.
 - Data stays on the phone. The whole of it can be saved to and restored from a file.
 - Kilograms and kilocalories. Pounds as a setting.

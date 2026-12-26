@@ -9,6 +9,7 @@ import {
   formatWeight,
   toUnits,
 } from '../core/format.ts';
+import { say, texts } from '../core/language.ts';
 import {
   measure,
   oneRepMax,
@@ -18,7 +19,7 @@ import {
   volumeOf,
 } from '../core/lifting.ts';
 import type { Exercise, Workout, WorkoutItem } from '../core/types.ts';
-import { EQUIPMENT, MUSCLES } from '../data/exercises.ts';
+import { EQUIPMENT, MUSCLES, stepsOf } from '../data/exercises.ts';
 import { exerciseOf, noteOf, recordsFrom, restOf } from '../data/library.ts';
 import {
   active,
@@ -44,12 +45,13 @@ export function openExercise(id: string) {
 
 type Tab = 'about' | 'history' | 'charts' | 'records';
 
-const TABS = [
-  ['about', 'Despre'],
-  ['history', 'Istoric'],
-  ['charts', 'Grafice'],
-  ['records', 'Recorduri'],
-] as const;
+const TABS = () =>
+  [
+    ['about', say('About', 'Despre')],
+    ['history', say('History', 'Istoric')],
+    ['charts', say('Charts', 'Grafice')],
+    ['records', say('Records', 'Recorduri')],
+  ] as const;
 
 interface Session {
   workout: Workout;
@@ -79,13 +81,21 @@ function ExercisePage({ id, close }: { id: string; close: () => void }) {
       active.get()?.items.some((item) => item.exerciseId === id) ||
       templates.get().some((template) => template.items.some((item) => item.exerciseId === id));
     if (inUse) {
-      toast('Exercițiul apare în antrenamente sau șabloane, deci nu poate fi șters.');
+      toast(
+        say(
+          'This exercise is used in workouts or templates, so it cannot be deleted.',
+          'Exercițiul apare în antrenamente sau șabloane, deci nu poate fi șters.',
+        ),
+      );
       return;
     }
     const yes = await ask({
-      title: 'Ștergi exercițiul?',
-      text: `„${exercise.name}” dispare din listă.`,
-      yes: 'Șterge',
+      title: say('Delete the exercise?', 'Ștergi exercițiul?'),
+      text: say(
+        `“${exercise.name}” will be removed from the list.`,
+        `„${exercise.name}” dispare din listă.`,
+      ),
+      yes: say('Delete', 'Șterge'),
       bad: true,
     });
     if (!yes) return;
@@ -102,17 +112,24 @@ function ExercisePage({ id, close }: { id: string; close: () => void }) {
         exercise.custom && (
           <IconButton
             icon="more_vert"
-            label="Opțiuni"
+            label={say('Options', 'Opțiuni')}
             onClick={() =>
               openMenu(exercise.name, [
-                { icon: 'edit', label: 'Schimbă', run: () => editExercise(exercise) },
-                { icon: 'delete', label: 'Șterge', bad: true, run: remove },
+                { icon: 'edit', label: say('Edit', 'Schimbă'), run: () => editExercise(exercise) },
+                { icon: 'delete', label: say('Delete', 'Șterge'), bad: true, run: remove },
               ])
             }
           />
         )
       }
-      head={<Segments label="Ce se vede" value={tab} options={TABS} onChange={setTab} />}
+      head={
+        <Segments
+          label={say('What is shown', 'Ce se vede')}
+          value={tab}
+          options={TABS()}
+          onChange={setTab}
+        />
+      }
     >
       {tab === 'about' && <About exercise={exercise} />}
       {tab === 'history' && <Sessions exercise={exercise} sessions={sessions} />}
@@ -125,6 +142,7 @@ function ExercisePage({ id, close }: { id: string; close: () => void }) {
 function About({ exercise }: { exercise: Exercise }) {
   exerciseSettings.use();
   const { muscle, also } = exercise;
+  const steps = stepsOf(exercise);
   const note = noteOf(exercise.id);
   const rest = restOf(exercise.id);
   const keep = (change: { note?: string; rest?: number }) =>
@@ -138,7 +156,7 @@ function About({ exercise }: { exercise: Exercise }) {
           <div>
             <dt>
               <i className="key main" />
-              Principal
+              {say('Main', 'Principal')}
             </dt>
             <dd>{MUSCLES[muscle]}</dd>
           </div>
@@ -146,28 +164,28 @@ function About({ exercise }: { exercise: Exercise }) {
             <div>
               <dt>
                 <i className="key also" />
-                Ajută și
+                {say('Also works', 'Ajută și')}
               </dt>
               <dd>{also.map((one) => MUSCLES[one]).join(', ')}</dd>
             </div>
           )}
           <div>
-            <dt>Echipament</dt>
+            <dt>{say('Equipment', 'Echipament')}</dt>
             <dd>{EQUIPMENT[exercise.equipment]}</dd>
           </div>
         </dl>
       </div>
-      {exercise.steps.length > 0 && (
+      {steps.length > 0 && (
         <>
-          <h2 className="heading">Cum se face</h2>
+          <h2 className="heading">{say('How to do it', 'Cum se face')}</h2>
           <ol className="steps">
-            {exercise.steps.map((step) => (
+            {steps.map((step) => (
               <li key={step}>{step}</li>
             ))}
           </ol>
         </>
       )}
-      <h2 className="heading">Ale tale</h2>
+      <h2 className="heading">{say('Your settings', 'Ale tale')}</h2>
       <div className="lines">
         <button
           type="button"
@@ -179,8 +197,8 @@ function About({ exercise }: { exercise: Exercise }) {
           }
         >
           <Icon name="timer" />
-          <span className="grow">Pauza dintre serii</span>
-          <span className="end">{rest ? formatClock(rest) : 'Fără'}</span>
+          <span className="grow">{say('Rest between sets', 'Pauza dintre serii')}</span>
+          <span className="end">{rest ? formatClock(rest) : say('None', 'Fără')}</span>
         </button>
         <button
           type="button"
@@ -189,8 +207,11 @@ function About({ exercise }: { exercise: Exercise }) {
             openSheet((close) => (
               <NoteSheet
                 close={close}
-                title="Notă fixă"
-                label="Apare la fiecare antrenament cu acest exercițiu"
+                title={say('Pinned note', 'Notă fixă')}
+                label={say(
+                  'Shown in every workout with this exercise',
+                  'Apare la fiecare antrenament cu acest exercițiu',
+                )}
                 value={note ?? ''}
                 save={(text) => keep({ note: text.trim() || undefined })}
               />
@@ -199,8 +220,11 @@ function About({ exercise }: { exercise: Exercise }) {
         >
           <Icon name="sticky_note_2" />
           <span className="grow">
-            Notă fixă
-            <small className="clip">{note ?? 'De exemplu, înălțimea scaunului'}</small>
+            {say('Pinned note', 'Notă fixă')}
+            <small className="clip">
+              {note ??
+                say('For example, the height of the seat', 'De exemplu, înălțimea scaunului')}
+            </small>
           </span>
         </button>
       </div>
@@ -211,8 +235,11 @@ function About({ exercise }: { exercise: Exercise }) {
 function NoSessions() {
   return (
     <Empty
-      title="Încă nu l-ai făcut"
-      text="După primul antrenament cu acest exercițiu, aici apar seriile și progresul."
+      title={say('Not done yet', 'Încă nu l-ai făcut')}
+      text={say(
+        'After your first workout with this exercise, your sets and progress appear here.',
+        'După primul antrenament cu acest exercițiu, aici apar seriile și progresul.',
+      )}
     />
   );
 }
@@ -242,13 +269,13 @@ function Sessions({ exercise, sessions }: { exercise: Exercise; sessions: Sessio
   ));
 }
 
-const CHARTS: Partial<Record<RecordKind, string>> = {
-  max: '1RM estimat',
-  weight: 'Cea mai grea serie',
-  reps: 'Cele mai multe repetări',
-  time: 'Cel mai lung timp',
-  distance: 'Distanța',
-};
+const CHARTS: Partial<Record<RecordKind, string>> = texts({
+  max: ['Estimated 1RM', '1RM estimat'],
+  weight: ['Heaviest set', 'Cea mai grea serie'],
+  reps: ['Most reps', 'Cele mai multe repetări'],
+  time: ['Longest time', 'Cel mai lung timp'],
+  distance: ['Distance', 'Distanța'],
+});
 
 function Progress({ exercise, sessions }: { exercise: Exercise; sessions: Session[] }) {
   const { units } = settings.use();
@@ -278,7 +305,10 @@ function Progress({ exercise, sessions }: { exercise: Exercise; sessions: Sessio
           <section key={kind}>
             <h2 className="heading">{CHARTS[kind]}</h2>
             <LineChart
-              title={`${CHARTS[kind]} la fiecare antrenament`}
+              title={say(
+                `${CHARTS[kind]} in each workout`,
+                `${CHARTS[kind]} la fiecare antrenament`,
+              )}
               points={points}
               format={(value) => recordText(kind, value, units)}
               axis={(value) => axisText(kind, value, units)}
@@ -288,9 +318,12 @@ function Progress({ exercise, sessions }: { exercise: Exercise; sessions: Sessio
       })}
       {lifted.length > 0 && (
         <section>
-          <h2 className="heading">Volumul antrenamentului</h2>
+          <h2 className="heading">{say('Workout volume', 'Volumul antrenamentului')}</h2>
           <LineChart
-            title="Kilogramele ridicate la fiecare antrenament"
+            title={say(
+              'Weight lifted in each workout',
+              'Kilogramele ridicate la fiecare antrenament',
+            )}
             points={lifted}
             format={(value) => recordText('volume', value, units)}
             axis={(value) => axisText('volume', value, units)}
@@ -354,14 +387,14 @@ function Records({ exercise, sessions }: { exercise: Exercise; sessions: Session
       </div>
       {byReps.length > 0 && (
         <>
-          <h2 className="heading">Cel mai bun pe repetări</h2>
+          <h2 className="heading">{say('Best by reps', 'Cel mai bun pe repetări')}</h2>
           <table className="table">
             <thead>
               <tr>
-                <th scope="col">Rep.</th>
-                <th scope="col">Greutate</th>
-                <th scope="col">1RM estimat</th>
-                <th scope="col">Data</th>
+                <th scope="col">{say('Reps', 'Rep.')}</th>
+                <th scope="col">{say('Weight', 'Greutate')}</th>
+                <th scope="col">{say('Estimated 1RM', '1RM estimat')}</th>
+                <th scope="col">{say('Date', 'Data')}</th>
               </tr>
             </thead>
             <tbody>

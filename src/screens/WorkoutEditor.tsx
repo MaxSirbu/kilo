@@ -10,7 +10,15 @@ import {
   removeItem,
   removeSet,
 } from '../core/editing.ts';
-import { formatClock, fromUnits, readClock, readNumber, toUnits } from '../core/format.ts';
+import {
+  decimalMark,
+  formatClock,
+  fromUnits,
+  readClock,
+  readNumber,
+  toUnits,
+} from '../core/format.ts';
+import { say } from '../core/language.ts';
 import { lastTime, warmupFor } from '../core/lifting.ts';
 import type { SetEntry, WorkoutItem } from '../core/types.ts';
 import { exerciseOf, noteOf, trackingOf } from '../data/library.ts';
@@ -89,15 +97,16 @@ export function WorkoutEditor({
   const key = (pressed: string) => {
     if (!focus) return;
     const old = focus.field === 'sec' ? (focus.text ?? '').replace(/\D/g, '') : (focus.text ?? '');
-    if (pressed === ',') {
-      if (!old.includes(',')) write(`${old || '0'},`);
+    const mark = decimalMark();
+    if (pressed === mark) {
+      if (!old.includes(mark)) write(`${old || '0'}${mark}`);
       return;
     }
     if (focus.field === 'sec') {
       const digits = (old + pressed).replace(/^0+/, '').slice(-6);
       return write(digits);
     }
-    const [whole = '', part] = (old + pressed).split(',');
+    const [whole = '', part] = (old + pressed).split(mark);
     if (whole.length > 4 || (part?.length ?? 0) > 2) return;
     write(old === '0' ? pressed : old + pressed);
   };
@@ -149,10 +158,15 @@ export function WorkoutEditor({
     (itemId: string, setId?: string) => {
       const old = latest.current.items;
       update((all) => (setId ? removeSet(all, itemId, setId) : removeItem(all, itemId)));
-      toast(setId ? 'Seria a fost ștearsă.' : 'Exercițiul a fost scos.', {
-        label: 'Anulează',
-        run: () => update(() => [...old]),
-      });
+      toast(
+        setId
+          ? say('Set deleted.', 'Seria a fost ștearsă.')
+          : say('Exercise removed.', 'Exercițiul a fost scos.'),
+        {
+          label: say('Undo', 'Anulează'),
+          run: () => update(() => [...old]),
+        },
+      );
     },
     [update],
   );
@@ -184,13 +198,13 @@ export function WorkoutEditor({
           }}
         >
           <Icon name="add" />
-          Adaugă exerciții
+          {say('Add exercises', 'Adaugă exerciții')}
         </button>
         {children}
       </div>
       {focus && item && set && (
         <Keypad
-          comma={focus.field === 'kg' || focus.field === 'km' ? ',' : null}
+          comma={focus.field === 'kg' || focus.field === 'km' ? decimalMark() : null}
           onKey={key}
           onDelete={erase}
           onStep={step}
@@ -200,10 +214,10 @@ export function WorkoutEditor({
             isLastField && live && !set.done ? (
               <>
                 <Icon name="check" size={22} />
-                Gata
+                {say('Done', 'Gata')}
               </>
             ) : (
-              'Înainte'
+              say('Next', 'Înainte')
             )
           }
         >
@@ -259,13 +273,25 @@ function ItemBlock({
   const addWarmup = () => {
     const at = item.sets.findIndex((set) => set.kind !== 'warmup');
     const kg = item.sets[at]?.kg ?? suggestion(item, at, before).kg;
-    if (!kg) return toast('Scrie întâi greutatea primei serii, apoi calculez încălzirea.');
+    if (!kg)
+      return toast(
+        say(
+          'Enter the weight of the first set, then the warm-up can be calculated.',
+          'Scrie întâi greutatea primei serii, apoi calculez încălzirea.',
+        ),
+      );
     const least = exercise.equipment === 'barbell' ? bar : 0;
     const sets: SetEntry[] = warmupFor(kg, least, 2.5).map((set) => ({
       ...emptySet('warmup'),
       ...set,
     }));
-    if (sets.length === 0) return toast('Greutatea este prea mică pentru serii de încălzire.');
+    if (sets.length === 0)
+      return toast(
+        say(
+          'The weight is too low for warm-up sets.',
+          'Greutatea este prea mică pentru serii de încălzire.',
+        ),
+      );
     update((all) =>
       changeItem(all, item.id, {
         sets: [...sets, ...item.sets.filter((set) => set.kind !== 'warmup' || set.done)],
@@ -277,12 +303,12 @@ function ItemBlock({
     openMenu(exercise.name, [
       {
         icon: 'sticky_note_2',
-        label: item.note ? 'Schimbă nota' : 'Adaugă o notă',
+        label: item.note ? say('Edit note', 'Schimbă nota') : say('Add a note', 'Adaugă o notă'),
         run: () =>
           openSheet((close) => (
             <NoteSheet
               close={close}
-              title="Notă pentru acest antrenament"
+              title={say('Note for this workout', 'Notă pentru acest antrenament')}
               value={item.note ?? ''}
               save={(note) =>
                 update((all) => changeItem(all, item.id, { note: note.trim() || undefined }))
@@ -292,7 +318,7 @@ function ItemBlock({
       },
       {
         icon: 'timer',
-        label: 'Schimbă pauza',
+        label: say('Change rest time', 'Schimbă pauza'),
         run: () =>
           openSheet((close) => (
             <RestSheet
@@ -311,12 +337,12 @@ function ItemBlock({
       },
       trackingOf(item.exerciseId) === 'weight' && {
         icon: 'local_fire_department',
-        label: 'Calculează încălzirea',
+        label: say('Calculate warm-up sets', 'Calculează încălzirea'),
         run: addWarmup,
       },
       {
         icon: 'sync_alt',
-        label: 'Înlocuiește exercițiul',
+        label: say('Replace exercise', 'Înlocuiește exercițiul'),
         run: () =>
           pickExercises(([id]) => {
             const [fresh] = id ? makeItems([id]) : [];
@@ -329,12 +355,12 @@ function ItemBlock({
       },
       items.length > 1 && {
         icon: 'swap_vert',
-        label: 'Schimbă ordinea',
+        label: say('Reorder', 'Schimbă ordinea'),
         run: () =>
           openSheet((close) => (
             <OrderSheet
               close={close}
-              title="Ordinea exercițiilor"
+              title={say('Order of exercises', 'Ordinea exercițiilor')}
               rows={items.map((one) => ({ id: one.id, name: exerciseOf(one.exerciseId).name }))}
               save={(ids) =>
                 update((all) =>
@@ -349,7 +375,7 @@ function ItemBlock({
       group === undefined
         ? items.length > 1 && {
             icon: 'link',
-            label: 'Fă un superset',
+            label: say('Make a superset', 'Fă un superset'),
             run: () =>
               openSheet((close) => (
                 <SupersetSheet
@@ -362,10 +388,15 @@ function ItemBlock({
           }
         : {
             icon: 'link_off',
-            label: 'Scoate din superset',
+            label: say('Remove from superset', 'Scoate din superset'),
             run: () => update((all) => leaveSuperset(all, item.id)),
           },
-      { icon: 'delete', label: 'Scoate exercițiul', bad: true, run: () => remove(item.id) },
+      {
+        icon: 'delete',
+        label: say('Remove exercise', 'Scoate exercițiul'),
+        bad: true,
+        run: () => remove(item.id),
+      },
     ]);
 
   const last = lastTime(workouts.get(), item.exerciseId, before);
@@ -377,15 +408,19 @@ function ItemBlock({
         </button>
         <IconButton
           icon="more_horiz"
-          label={`Opțiuni pentru ${exercise.name}`}
+          label={say(`Options for ${exercise.name}`, `Opțiuni pentru ${exercise.name}`)}
           onClick={menu}
           accent
         />
       </header>
       <p className="item-info">
         {letter && <span className="superset">Superset {letter}</span>}
-        <span>{item.rest ? `Pauză ${formatClock(item.rest)}` : 'Fără pauză'}</span>
-        {!last && live && <span>Prima dată</span>}
+        <span>
+          {item.rest
+            ? `${say('Rest', 'Pauză')} ${formatClock(item.rest)}`
+            : say('No rest', 'Fără pauză')}
+        </span>
+        {!last && live && <span>{say('First time', 'Prima dată')}</span>}
       </p>
       {sticky && <p className="item-note fixed">{sticky}</p>}
       {item.note && <p className="item-note">{item.note}</p>}
@@ -422,7 +457,7 @@ function ItemBlock({
         }}
       >
         <Icon name="add" size={20} />
-        Adaugă o serie
+        {say('Add set', 'Adaugă o serie')}
       </button>
     </section>
   );

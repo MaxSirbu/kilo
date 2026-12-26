@@ -2,21 +2,34 @@ import { useState } from 'react';
 import { dayOf } from '../core/dates.ts';
 import { fromUnits, toUnits } from '../core/format.ts';
 import { newId } from '../core/id.ts';
+import { say, texts } from '../core/language.ts';
 import type { MeasureKind, Measurement } from '../core/types.ts';
 import { measurements, settings } from '../data/store.ts';
 import { refreshTarget } from '../data/target.ts';
 import { openSheet, Sheet, toast } from '../ui/layers.tsx';
 import { NumberField } from '../ui/parts.tsx';
 
-export const MEASURES: Record<MeasureKind, { name: string; most: number }> = {
-  weight: { name: 'Greutate', most: 400 },
-  fat: { name: 'Grăsime corporală', most: 75 },
-  waist: { name: 'Talie', most: 250 },
-  chest: { name: 'Piept', most: 250 },
-  hips: { name: 'Șolduri', most: 250 },
-  arm: { name: 'Braț', most: 100 },
-  thigh: { name: 'Coapsă', most: 150 },
-  neck: { name: 'Gât', most: 100 },
+export const MEASURES: Record<MeasureKind, string> = texts({
+  weight: ['Weight', 'Greutate'],
+  fat: ['Body fat', 'Grăsime corporală'],
+  waist: ['Waist', 'Talie'],
+  chest: ['Chest', 'Piept'],
+  hips: ['Hips', 'Șolduri'],
+  arm: ['Arm', 'Braț'],
+  thigh: ['Thigh', 'Coapsă'],
+  neck: ['Neck', 'Gât'],
+});
+
+/** Anything above is a typing mistake. */
+const MOST: Record<MeasureKind, number> = {
+  weight: 400,
+  fat: 75,
+  waist: 250,
+  chest: 250,
+  hips: 250,
+  arm: 100,
+  thigh: 150,
+  neck: 100,
 };
 
 export const unitOf = (kind: MeasureKind, units: 'kg' | 'lb') =>
@@ -39,7 +52,7 @@ function MeasureSheet({
   close: () => void;
 }) {
   const { units } = settings.use();
-  const { name, most } = MEASURES[kind];
+
   const [day, setDay] = useState(old?.day ?? first);
   const same = old ?? measurements.get().find((one) => one.kind === kind && one.day === day);
   const last = measurements.get().findLast((one) => one.kind === kind);
@@ -48,19 +61,23 @@ function MeasureSheet({
     return begin && shownValue(kind, begin.value, units);
   });
   const real = value === undefined ? 0 : kind === 'weight' ? fromUnits(value, units) : value;
-  const wrong = real > most || (kind === 'weight' && real > 0 && real < 20);
+  const wrong = real > MOST[kind] || (kind === 'weight' && real > 0 && real < 20);
   return (
-    <Sheet title={name} close={close}>
+    <Sheet title={MEASURES[kind]} close={close}>
       <NumberField
-        label="Valoare"
+        label={say('Value', 'Valoare')}
         unit={unitOf(kind, units)}
         value={value}
         onChange={setValue}
         focus
       />
-      {wrong && <p className="problem">Verifică numărul, pare greșit.</p>}
+      {wrong && (
+        <p className="problem">
+          {say('Check the number, it looks wrong.', 'Verifică numărul, pare greșit.')}
+        </p>
+      )}
       <label className="field">
-        <span>Ziua</span>
+        <span>{say('Day', 'Ziua')}</span>
         <span className="input">
           <input
             type="date"
@@ -79,8 +96,8 @@ function MeasureSheet({
               measurements.remove(same.id);
               refreshTarget();
               close();
-              toast('Măsurătoarea a fost ștearsă.', {
-                label: 'Anulează',
+              toast(say('Measurement deleted.', 'Măsurătoarea a fost ștearsă.'), {
+                label: say('Undo', 'Anulează'),
                 run: () => {
                   measurements.put(same);
                   refreshTarget();
@@ -88,7 +105,7 @@ function MeasureSheet({
               });
             }}
           >
-            Șterge
+            {say('Delete', 'Șterge')}
           </button>
         )}
         <button
@@ -106,7 +123,7 @@ function MeasureSheet({
             close();
           }}
         >
-          Salvează
+          {say('Save', 'Salvează')}
         </button>
       </div>
     </Sheet>

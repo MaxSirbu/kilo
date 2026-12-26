@@ -1,12 +1,15 @@
+import { say } from '../core/language.ts';
 import type { Food } from '../core/types.ts';
 
 /** Packaged products from Open Food Facts, a free database written by volunteers. */
 
-const FIELDS = 'code,product_name,product_name_ro,brands,nutriments,serving_quantity,quantity';
+const FIELDS =
+  'code,product_name,product_name_en,product_name_ro,brands,nutriments,serving_quantity,quantity';
 
 interface Product {
   code?: string;
   product_name?: string;
+  product_name_en?: string;
   product_name_ro?: string;
   brands?: string | string[];
   serving_quantity?: number | string;
@@ -25,7 +28,8 @@ export function toFood(product: Product): Food | undefined {
   const values = product.nutriments ?? {};
   const kj = read(values['energy-kj_100g']) ?? read(values.energy_100g);
   const kcal = read(values['energy-kcal_100g']) ?? (kj === undefined ? undefined : kj / 4.184);
-  const name = (product.product_name_ro || product.product_name || '').trim();
+  const translated = say(product.product_name_en ?? '', product.product_name_ro ?? '');
+  const name = (translated || product.product_name || '').trim();
   if (!product.code || !name || kcal === undefined || kcal > 950) return undefined;
   const brands = Array.isArray(product.brands) ? product.brands : product.brands?.split(',');
   const brand = brands?.[0]?.replace(/^\w\w:/, '').trim();
@@ -44,7 +48,7 @@ export function toFood(product: Product): Food | undefined {
       carbs: tenth(values.carbohydrates_100g),
       fat: tenth(values.fat_100g),
     },
-    portions: serving && serving < 2000 ? [{ name: 'porție', grams: serving }] : [],
+    portions: serving && serving < 2000 ? [{ name: say('serving', 'porție'), grams: serving }] : [],
     source: 'off',
   };
 }

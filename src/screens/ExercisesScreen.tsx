@@ -2,6 +2,7 @@ import { useDeferredValue, useMemo, useState } from 'react';
 import { dayOf } from '../core/dates.ts';
 import { count, formatDayShort } from '../core/format.ts';
 import { newId } from '../core/id.ts';
+import { say } from '../core/language.ts';
 import { search } from '../core/search.ts';
 import type { Equipment, Exercise, Muscle, Tracking } from '../core/types.ts';
 import { EQUIPMENT, MUSCLES, TRACKING, wordsOf } from '../data/exercises.ts';
@@ -105,7 +106,7 @@ function useExerciseList(onPress: (exercise: Exercise) => void, chosen?: readonl
             <small>
               {MUSCLES[exercise.muscle]}
               {times &&
-                ` · ${count(times.times, 'dată', 'ori')}, ultima pe ${formatDayShort(dayOf(times.last))}`}
+                ` · ${count(times.times, say('time', 'dată'), say('times', 'ori'))}, ${say('last on', 'ultima pe')} ${formatDayShort(dayOf(times.last))}`}
             </small>
           </span>
           {here && <Icon name="check" />}
@@ -116,7 +117,11 @@ function useExerciseList(onPress: (exercise: Exercise) => void, chosen?: readonl
 
   const head = (
     <>
-      <SearchField value={query} onChange={setQuery} label="Caută un exercițiu" />
+      <SearchField
+        value={query}
+        onChange={setQuery}
+        label={say('Search for an exercise', 'Caută un exercițiu')}
+      />
       <div className="chips filters">
         <button
           type="button"
@@ -125,7 +130,7 @@ function useExerciseList(onPress: (exercise: Exercise) => void, chosen?: readonl
           onClick={() =>
             openSheet((close) => (
               <ChoiceSheet
-                title="Mușchi"
+                title={say('Muscle', 'Mușchi')}
                 options={MUSCLES}
                 value={muscle}
                 save={setMuscle}
@@ -134,7 +139,7 @@ function useExerciseList(onPress: (exercise: Exercise) => void, chosen?: readonl
             ))
           }
         >
-          {muscle ? MUSCLES[muscle] : 'Orice mușchi'}
+          {muscle ? MUSCLES[muscle] : say('Any muscle', 'Orice mușchi')}
           <Icon name="keyboard_arrow_down" size={20} />
         </button>
         <button
@@ -144,7 +149,7 @@ function useExerciseList(onPress: (exercise: Exercise) => void, chosen?: readonl
           onClick={() =>
             openSheet((close) => (
               <ChoiceSheet
-                title="Echipament"
+                title={say('Equipment', 'Echipament')}
                 options={EQUIPMENT}
                 value={equipment}
                 save={setEquipment}
@@ -153,7 +158,7 @@ function useExerciseList(onPress: (exercise: Exercise) => void, chosen?: readonl
             ))
           }
         >
-          {equipment ? EQUIPMENT[equipment] : 'Orice echipament'}
+          {equipment ? EQUIPMENT[equipment] : say('Any equipment', 'Orice echipament')}
           <Icon name="keyboard_arrow_down" size={20} />
         </button>
       </div>
@@ -164,20 +169,26 @@ function useExerciseList(onPress: (exercise: Exercise) => void, chosen?: readonl
     <>
       {recent.length > 0 && (
         <>
-          <h2 className="list-head">Recente</h2>
+          <h2 className="list-head">{say('Recent', 'Recente')}</h2>
           <ul>{recent.map(row)}</ul>
-          <h2 className="list-head">Toate</h2>
+          <h2 className="list-head">{say('All', 'Toate')}</h2>
         </>
       )}
       <ul>{found.map(row)}</ul>
       {found.length === 0 && (
-        <Empty title="Nu am găsit exercițiul" text="Încearcă alt cuvânt sau adaugă exercițiul tău.">
+        <Empty
+          title={say('No exercise found', 'Nu am găsit exercițiul')}
+          text={say(
+            'Try another word or add your own exercise.',
+            'Încearcă alt cuvânt sau adaugă exercițiul tău.',
+          )}
+        >
           <button
             type="button"
             className="button quiet"
             onClick={() => editExercise(undefined, query)}
           >
-            Adaugă un exercițiu
+            {say('Add an exercise', 'Adaugă un exercițiu')}
           </button>
         </Empty>
       )}
@@ -190,11 +201,16 @@ export function ExercisesScreen() {
   const { head, list } = useExerciseList((exercise) => openExercise(exercise.id));
   return (
     <Screen
-      title="Exerciții"
+      title={say('Exercises', 'Exerciții')}
       large={false}
       className="exercises"
       actions={
-        <IconButton icon="add" label="Exercițiu nou" onClick={() => editExercise()} accent />
+        <IconButton
+          icon="add"
+          label={say('New exercise', 'Exercițiu nou')}
+          onClick={() => editExercise()}
+          accent
+        />
       }
       head={head}
     >
@@ -225,13 +241,22 @@ function PickPage({
   }, chosen);
   return (
     <Screen
-      title={one ? 'Alege un exercițiu' : 'Adaugă exerciții'}
+      title={
+        one
+          ? say('Choose an exercise', 'Alege un exercițiu')
+          : say('Add exercises', 'Adaugă exerciții')
+      }
       large={false}
       back={close}
       backIcon="close"
       className="exercises"
       actions={
-        <IconButton icon="add" label="Exercițiu nou" onClick={() => editExercise()} accent />
+        <IconButton
+          icon="add"
+          label={say('New exercise', 'Exercițiu nou')}
+          onClick={() => editExercise()}
+          accent
+        />
       }
       head={head}
       foot={
@@ -247,8 +272,8 @@ function PickPage({
               }}
             >
               {chosen.length
-                ? `Adaugă ${count(chosen.length, 'exercițiu', 'exerciții')}`
-                : 'Adaugă'}
+                ? `${say('Add', 'Adaugă')} ${count(chosen.length, say('exercise', 'exercițiu'), say('exercises', 'exerciții'))}`
+                : say('Add', 'Adaugă')}
             </button>
           </div>
         )
@@ -312,13 +337,36 @@ function ExerciseForm({
     .get()
     .some((other) => other.id !== old?.id && other.name.toLowerCase() === clean.toLowerCase());
   return (
-    <Sheet title={old ? 'Schimbă exercițiul' : 'Exercițiu nou'} close={close} tall>
-      <TextField label="Nume" value={name} onChange={setName} focus={!old} />
-      {taken && <p className="problem">Ai deja un exercițiu cu numele acesta.</p>}
-      <Choice label="Mușchiul principal" options={MUSCLES} value={muscle} onChange={setMuscle} />
-      <Choice label="Echipament" options={EQUIPMENT} value={equipment} onChange={setEquipment} />
+    <Sheet
+      title={
+        old ? say('Edit exercise', 'Schimbă exercițiul') : say('New exercise', 'Exercițiu nou')
+      }
+      close={close}
+      tall
+    >
+      <TextField label={say('Name', 'Nume')} value={name} onChange={setName} focus={!old} />
+      {taken && (
+        <p className="problem">
+          {say(
+            'You already have an exercise with this name.',
+            'Ai deja un exercițiu cu numele acesta.',
+          )}
+        </p>
+      )}
       <Choice
-        label="Ce notezi la o serie"
+        label={say('Main muscle', 'Mușchiul principal')}
+        options={MUSCLES}
+        value={muscle}
+        onChange={setMuscle}
+      />
+      <Choice
+        label={say('Equipment', 'Echipament')}
+        options={EQUIPMENT}
+        value={equipment}
+        onChange={setEquipment}
+      />
+      <Choice
+        label={say('What you log for a set', 'Ce notezi la o serie')}
         options={TRACKING}
         value={tracking}
         onChange={setTracking}
@@ -341,11 +389,15 @@ function ExerciseForm({
               tracking,
               custom: true,
             });
-            toast(old ? 'Exercițiul a fost schimbat.' : 'Exercițiul a fost adăugat.');
+            toast(
+              old
+                ? say('Exercise updated.', 'Exercițiul a fost schimbat.')
+                : say('Exercise added.', 'Exercițiul a fost adăugat.'),
+            );
             close();
           }}
         >
-          Salvează
+          {say('Save', 'Salvează')}
         </button>
       </div>
     </Sheet>

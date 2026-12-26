@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { copyItems, shapeChanged } from '../core/editing.ts';
 import { count, formatClock } from '../core/format.ts';
+import { say } from '../core/language.ts';
 import type { RecordKind } from '../core/lifting.ts';
 import type { Template, Workout } from '../core/types.ts';
 import { exerciseOf } from '../data/library.ts';
@@ -31,10 +32,13 @@ export const openWorkout = () => openRise((close) => <WorkoutPage close={close} 
 export async function beginWorkout(from?: Template | Workout) {
   if (active.get()) {
     const replace = await ask({
-      title: 'Ai deja un antrenament în curs',
-      text: 'Dacă începi altul, seriile bifate în cel de acum se pierd.',
-      yes: 'Renunță la cel vechi',
-      no: 'Continuă-l',
+      title: say('A workout is already in progress', 'Ai deja un antrenament în curs'),
+      text: say(
+        'If you start another one, the sets ticked in the current one are lost.',
+        'Dacă începi altul, seriile bifate în cel de acum se pierd.',
+      ),
+      yes: say('Discard the old one', 'Renunță la cel vechi'),
+      no: say('Resume it', 'Continuă-l'),
       bad: true,
     });
     if (!replace) return openWorkout();
@@ -62,17 +66,25 @@ function RestBar() {
   const left = Math.max(0, rest.until - now);
   const part = left / Math.max(1, rest.until - rest.from);
   return (
-    <div className="rest" role="timer" aria-label="Pauză">
+    <div className="rest" role="timer" aria-label={say('Rest', 'Pauză')}>
       <i style={{ transform: `scaleX(${Math.min(1, part)})` }} />
-      <button type="button" onClick={() => moveRest(-15)} aria-label="Cu 15 secunde mai puțin">
+      <button
+        type="button"
+        onClick={() => moveRest(-15)}
+        aria-label={say('15 seconds less', 'Cu 15 secunde mai puțin')}
+      >
         −15
       </button>
       <b>{formatClock(Math.ceil(left / 1000))}</b>
-      <button type="button" onClick={() => moveRest(15)} aria-label="Cu 15 secunde mai mult">
+      <button
+        type="button"
+        onClick={() => moveRest(15)}
+        aria-label={say('15 seconds more', 'Cu 15 secunde mai mult')}
+      >
         +15
       </button>
       <button type="button" onClick={stopRest}>
-        Sari
+        {say('Skip', 'Sari')}
       </button>
     </div>
   );
@@ -118,7 +130,8 @@ export function MiniWorkout() {
         <span className="grow">
           <b className="clip">{workout.name}</b>
           <small>
-            {sets.filter((set) => set.done).length} din {count(sets.length, 'serie', 'serii')}
+            {sets.filter((set) => set.done).length} {say('of', 'din')}{' '}
+            {count(sets.length, say('set', 'serie'), say('sets', 'serii'))}
           </small>
         </span>
         {workout.rest ? <MiniRest /> : <Elapsed from={workout.start} />}
@@ -145,10 +158,13 @@ async function askFinish(records: number) {
   const done = sets.filter((set) => set.done).length;
   if (done === 0) {
     const leave = await ask({
-      title: 'Nicio serie bifată',
-      text: 'Un antrenament fără serii nu se salvează. Renunți la el?',
-      yes: 'Renunță la el',
-      no: 'Înapoi',
+      title: say('No sets ticked', 'Nicio serie bifată'),
+      text: say(
+        'A workout without sets is not saved. Discard it?',
+        'Un antrenament fără serii nu se salvează. Renunți la el?',
+      ),
+      yes: say('Discard it', 'Renunță la el'),
+      no: say('Back', 'Înapoi'),
       bad: true,
     });
     if (leave) {
@@ -160,10 +176,10 @@ async function askFinish(records: number) {
   const left = sets.length - done;
   if (left > 0) {
     const go = await ask({
-      title: 'Termini antrenamentul?',
-      text: `${count(left, 'serie nebifată nu se salvează', 'serii nebifate nu se salvează')}.`,
-      yes: 'Termină',
-      no: 'Înapoi',
+      title: say('Finish the workout?', 'Termini antrenamentul?'),
+      text: `${count(left, say('unticked set will not be saved', 'serie nebifată nu se salvează'), say('unticked sets will not be saved', 'serii nebifate nu se salvează'))}.`,
+      yes: say('Finish', 'Termină'),
+      no: say('Back', 'Înapoi'),
     });
     if (!go) return;
   }
@@ -173,14 +189,18 @@ async function askFinish(records: number) {
   tapFirm();
   closeAll();
   openWorkoutDetail(saved.id, true);
-  if (records) toast(count(records, 'record nou', 'recorduri noi'));
+  if (records)
+    toast(count(records, say('new record', 'record nou'), say('new records', 'recorduri noi')));
   // What was only skipped today stays in the plan, so the whole list is compared.
   if (template && shapeChanged(template, workout.items)) {
     const update = await ask({
-      title: 'Actualizezi șablonul?',
-      text: `Ai făcut alte exerciții sau alt număr de serii decât în „${template.name}”.`,
-      yes: 'Actualizează',
-      no: 'Lasă-l așa',
+      title: say('Update the template?', 'Actualizezi șablonul?'),
+      text: say(
+        `You did other exercises or another number of sets than in “${template.name}”.`,
+        `Ai făcut alte exerciții sau alt număr de serii decât în „${template.name}”.`,
+      ),
+      yes: say('Update', 'Actualizează'),
+      no: say('Leave it as it is', 'Lasă-l așa'),
     });
     if (update) {
       templates.put({ ...template, items: copyItems(workout.items), usedAt: saved.end });
@@ -197,7 +217,12 @@ function WorkoutPage({ close }: { close: () => void }) {
     const result = tick(itemId, setId);
     if (!result.filled) {
       tapWrong();
-      toast('Scrie întâi greutatea și repetările seriei.');
+      toast(
+        say(
+          'Enter the weight and reps of the set first.',
+          'Scrie întâi greutatea și repetările seriei.',
+        ),
+      );
       return false;
     }
     if (result.done) tapFirm();
@@ -210,7 +235,8 @@ function WorkoutPage({ close }: { close: () => void }) {
     if (result.records.length) {
       const item = active.get()?.items.find((one) => one.id === itemId);
       const names = result.records.map((kind) => RECORD_SHORT[kind]).join(', ');
-      if (item) toast(`Record la ${exerciseOf(item.exerciseId).name}: ${names}`);
+      if (item)
+        toast(`${say('Record in', 'Record la')} ${exerciseOf(item.exerciseId).name}: ${names}`);
     }
     return true;
   }, []);
@@ -220,10 +246,10 @@ function WorkoutPage({ close }: { close: () => void }) {
 
   const leave = async () => {
     const yes = await ask({
-      title: 'Renunți la antrenament?',
-      text: 'Tot ce ai notat în el se șterge.',
-      yes: 'Renunță',
-      no: 'Continuă',
+      title: say('Discard the workout?', 'Renunți la antrenament?'),
+      text: say('Everything you logged in it will be deleted.', 'Tot ce ai notat în el se șterge.'),
+      yes: say('Discard', 'Renunță'),
+      no: say('Keep going', 'Continuă'),
       bad: true,
     });
     if (!yes) return;
@@ -244,7 +270,7 @@ function WorkoutPage({ close }: { close: () => void }) {
           className="button finish"
           onClick={() => askFinish([...broken.values()].length)}
         >
-          Termină
+          {say('Finish', 'Termină')}
         </button>
       }
       barTitle={<BarClock from={workout.start} />}
@@ -258,8 +284,8 @@ function WorkoutPage({ close }: { close: () => void }) {
             openSheet((shut) => (
               <NoteSheet
                 close={shut}
-                title="Numele antrenamentului"
-                label="Nume"
+                title={say('Workout name', 'Numele antrenamentului')}
+                label={say('Name', 'Nume')}
                 lines={false}
                 value={workout.name}
                 save={(name) =>
@@ -279,18 +305,24 @@ function WorkoutPage({ close }: { close: () => void }) {
             openSheet((shut) => (
               <NoteSheet
                 close={shut}
-                title="Nota antrenamentului"
+                title={say('Workout note', 'Nota antrenamentului')}
                 value={workout.note ?? ''}
                 save={(note) => change((now) => ({ ...now, note: note.trim() || undefined }))}
               />
             ))
           }
         >
-          {workout.note || 'Adaugă o notă'}
+          {workout.note || say('Add a note', 'Adaugă o notă')}
         </button>
       </div>
       {nothing && (
-        <Empty title="Gata de start" text="Adaugă primul exercițiu. Timpul merge deja." />
+        <Empty
+          title={say('Ready to start', 'Gata de start')}
+          text={say(
+            'Add your first exercise. The clock is already running.',
+            'Adaugă primul exercițiu. Timpul merge deja.',
+          )}
+        />
       )}
       <WorkoutEditor
         items={workout.items}
@@ -301,7 +333,7 @@ function WorkoutPage({ close }: { close: () => void }) {
         onTick={onTick}
       >
         <button type="button" className="button bad wide" onClick={leave}>
-          Renunță la antrenament
+          {say('Discard workout', 'Renunță la antrenament')}
         </button>
       </WorkoutEditor>
     </Screen>

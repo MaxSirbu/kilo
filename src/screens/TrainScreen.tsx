@@ -3,6 +3,7 @@ import { dayOf, daysBetween } from '../core/dates.ts';
 import { copyItems } from '../core/editing.ts';
 import { count } from '../core/format.ts';
 import { newId } from '../core/id.ts';
+import { say } from '../core/language.ts';
 import type { Template } from '../core/types.ts';
 import { exerciseOf } from '../data/library.ts';
 import { addSamples } from '../data/samples.ts';
@@ -16,11 +17,12 @@ import { beginWorkout, openWorkout } from './WorkoutPage.tsx';
 import { NoteSheet, OrderSheet } from './WorkoutSheets.tsx';
 
 function usedText(template: Template, now: string): string {
-  if (!template.usedAt) return 'Încă nefolosit';
+  if (!template.usedAt) return say('Not used yet', 'Încă nefolosit');
   const days = daysBetween(dayOf(template.usedAt), now);
-  if (days <= 0) return 'Azi';
-  if (days === 1) return 'Ieri';
-  return `Acum ${count(days, 'zi', 'zile')}`;
+  if (days <= 0) return say('Today', 'Azi');
+  if (days === 1) return say('Yesterday', 'Ieri');
+  const time = count(days, say('day', 'zi'), say('days', 'zile'));
+  return say(`${time} ago`, `Acum ${time}`);
 }
 
 export function TrainScreen() {
@@ -33,28 +35,30 @@ export function TrainScreen() {
   );
 
   return (
-    <Screen title="Antrenament">
+    <Screen title={say('Workout', 'Antrenament')}>
       <div className="pad">
         <button
           type="button"
           className="button wide"
           onClick={() => (running ? openWorkout() : beginWorkout())}
         >
-          {running ? 'Continuă antrenamentul' : 'Începe un antrenament gol'}
+          {running
+            ? say('Resume workout', 'Continuă antrenamentul')
+            : say('Start an empty workout', 'Începe un antrenament gol')}
         </button>
       </div>
       <h2 className="heading">
-        Șabloane
+        {say('Templates', 'Șabloane')}
         <span className="heading-actions">
           {list.length > 1 && (
             <IconButton
               icon="swap_vert"
-              label="Schimbă ordinea șabloanelor"
+              label={say('Reorder templates', 'Schimbă ordinea șabloanelor')}
               onClick={() =>
                 openSheet((close) => (
                   <OrderSheet
                     close={close}
-                    title="Ordinea șabloanelor"
+                    title={say('Order of templates', 'Ordinea șabloanelor')}
                     rows={list.map(({ id, name }) => ({ id, name }))}
                     save={(ids) =>
                       templates.put(
@@ -69,21 +73,29 @@ export function TrainScreen() {
               }
             />
           )}
-          <IconButton icon="add" label="Șablon nou" onClick={() => editTemplate()} accent />
+          <IconButton
+            icon="add"
+            label={say('New template', 'Șablon nou')}
+            onClick={() => editTemplate()}
+            accent
+          />
         </span>
       </h2>
       {list.length === 0 && (
         <Empty
-          title="Niciun șablon"
-          text="Un șablon ține exercițiile unui antrenament, ca să nu le alegi de fiecare dată."
+          title={say('No templates', 'Niciun șablon')}
+          text={say(
+            'A template keeps the exercises of a workout, so you do not have to pick them every time.',
+            'Un șablon ține exercițiile unui antrenament, ca să nu le alegi de fiecare dată.',
+          )}
         >
           <button type="button" className="button quiet" onClick={addSamples}>
-            Adaugă patru exemple
+            {say('Add four examples', 'Adaugă patru exemple')}
           </button>
         </Empty>
       )}
       {folders.map((folder) => (
-        <section key={folder} aria-label={folder || 'Șabloane'}>
+        <section key={folder} aria-label={folder || say('Templates', 'Șabloane')}>
           {folder && (
             <h3 className="folder">
               <Icon name="folder" size={20} />
@@ -98,13 +110,13 @@ export function TrainScreen() {
                   <b>{template.name}</b>
                   <span className="template-list">
                     {template.items.map((item) => exerciseOf(item.exerciseId).name).join(', ') ||
-                      'Fără exerciții'}
+                      say('No exercises', 'Fără exerciții')}
                   </span>
                   <small>{usedText(template, now)}</small>
                 </button>
                 <IconButton
                   icon="more_vert"
-                  label={`Opțiuni pentru ${template.name}`}
+                  label={say(`Options for ${template.name}`, `Opțiuni pentru ${template.name}`)}
                   onClick={() => templateMenu(template)}
                 />
               </article>
@@ -117,21 +129,27 @@ export function TrainScreen() {
 
 function templateMenu(template: Template) {
   openMenu(template.name, [
-    { icon: 'play_arrow', label: 'Începe antrenamentul', run: () => beginWorkout(template) },
-    { icon: 'edit', label: 'Schimbă', run: () => editTemplate(template.id) },
+    {
+      icon: 'play_arrow',
+      label: say('Start workout', 'Începe antrenamentul'),
+      run: () => beginWorkout(template),
+    },
+    { icon: 'edit', label: say('Edit', 'Schimbă'), run: () => editTemplate(template.id) },
     {
       icon: 'folder',
-      label: template.folder ? 'Mută în alt dosar' : 'Pune într-un dosar',
+      label: template.folder
+        ? say('Move to another folder', 'Mută în alt dosar')
+        : say('Put in a folder', 'Pune într-un dosar'),
       run: () => openSheet((close) => <FolderSheet close={close} template={template} />),
     },
     {
       icon: 'content_copy',
-      label: 'Fă o copie',
+      label: say('Duplicate', 'Fă o copie'),
       run: () => {
         templates.put({
           ...template,
           id: newId(),
-          name: `${template.name} (copie)`,
+          name: `${template.name} (${say('copy', 'copie')})`,
           usedAt: undefined,
           order: template.order + 0.5,
           items: copyItems(template.items),
@@ -140,12 +158,12 @@ function templateMenu(template: Template) {
     },
     {
       icon: 'delete',
-      label: 'Șterge',
+      label: say('Delete', 'Șterge'),
       bad: true,
       run: () => {
         templates.remove(template.id);
-        toast('Șablonul a fost șters.', {
-          label: 'Anulează',
+        toast(say('Template deleted.', 'Șablonul a fost șters.'), {
+          label: say('Undo', 'Anulează'),
           run: () => templates.put(template),
         });
       },
@@ -161,11 +179,11 @@ function FolderSheet({ template, close }: { template: Template; close: () => voi
     close();
   };
   return (
-    <Sheet title="Dosar" close={close}>
-      <TextField label="Numele dosarului" value={name} onChange={setName} />
+    <Sheet title={say('Folder', 'Dosar')} close={close}>
+      <TextField label={say('Folder name', 'Numele dosarului')} value={name} onChange={setName} />
       <div className="chips wrap">
         <button type="button" className="chip" onClick={() => save('')}>
-          Fără dosar
+          {say('No folder', 'Fără dosar')}
         </button>
         {known.map((folder) => (
           <button key={folder} type="button" className="chip" onClick={() => save(folder)}>
@@ -175,7 +193,7 @@ function FolderSheet({ template, close }: { template: Template; close: () => voi
       </div>
       <div className="sheet-foot">
         <button type="button" className="button" onClick={() => save(name)}>
-          Salvează
+          {say('Save', 'Salvează')}
         </button>
       </div>
     </Sheet>
@@ -196,7 +214,7 @@ function previewTemplate(template: Template) {
             editTemplate(template.id);
           }}
         >
-          Schimbă
+          {say('Edit', 'Schimbă')}
         </button>
       }
     >
@@ -222,7 +240,7 @@ function previewTemplate(template: Template) {
             beginWorkout(template);
           }}
         >
-          Începe antrenamentul
+          {say('Start workout', 'Începe antrenamentul')}
         </button>
       </div>
     </Sheet>
@@ -237,7 +255,7 @@ export function editTemplate(id?: string) {
 function TemplatePage({ id, close }: { id?: string; close: () => void }) {
   const [draft] = useState<Template>(() => ({
     id: id ?? newId(),
-    name: 'Șablon nou',
+    name: say('New template', 'Șablon nou'),
     order: Math.max(0, ...templates.get().map((template) => template.order)) + 1,
     items: [],
   }));
@@ -249,13 +267,13 @@ function TemplatePage({ id, close }: { id?: string; close: () => void }) {
 
   return (
     <Screen
-      title={id ? 'Schimbă șablonul' : 'Șablon nou'}
+      title={id ? say('Edit template', 'Schimbă șablonul') : say('New template', 'Șablon nou')}
       back={close}
       large={false}
       className="workout"
       actions={
         <button type="button" className="text-button" onClick={close}>
-          Gata
+          {say('Done', 'Gata')}
         </button>
       }
     >
@@ -267,8 +285,8 @@ function TemplatePage({ id, close }: { id?: string; close: () => void }) {
             openSheet((shut) => (
               <NoteSheet
                 close={shut}
-                title="Numele șablonului"
-                label="Nume"
+                title={say('Template name', 'Numele șablonului')}
+                label={say('Name', 'Nume')}
                 lines={false}
                 value={saved || name ? template.name : ''}
                 save={(text) => {
@@ -287,8 +305,11 @@ function TemplatePage({ id, close }: { id?: string; close: () => void }) {
       </div>
       {template.items.length === 0 && (
         <Empty
-          title="Alege exercițiile"
-          text="Poți scrie și greutățile de la care pornești. Schimbările se salvează singure."
+          title={say('Choose the exercises', 'Alege exercițiile')}
+          text={say(
+            'You can also enter your starting weights. Changes are saved automatically.',
+            'Poți scrie și greutățile de la care pornești. Schimbările se salvează singure.',
+          )}
         />
       )}
       <WorkoutEditor

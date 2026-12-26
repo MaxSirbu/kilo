@@ -1,10 +1,11 @@
 import { type ReactNode, useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { formatNumber, formatWhole } from '../core/format.ts';
+import { say } from '../core/language.ts';
 import { amountOf, habits, recipePortion } from '../core/nutrition.ts';
 import { search } from '../core/search.ts';
 import type { DiaryEntry, Food, Recipe } from '../core/types.ts';
-import { FOODS } from '../data/foods.ts';
-import { eat, eatAgain, foodOf, type Place } from '../data/meals.ts';
+import { foodList } from '../data/foods.ts';
+import { eat, eatAgain, entryName, foodOf, type Place } from '../data/meals.ts';
 import { findBarcode, findProducts } from '../data/products.ts';
 import { diary, foods, recipes } from '../data/store.ts';
 import { isPhone, tapLight } from '../native/phone.ts';
@@ -26,11 +27,12 @@ import { SLOTS } from './labels.ts';
 import { openRecipe } from './RecipePage.tsx';
 
 type Tab = 'recent' | 'recipes' | 'own';
-const TABS = [
-  ['recent', 'Recente'],
-  ['recipes', 'Rețete'],
-  ['own', 'Ale mele'],
-] as const;
+const TABS = () =>
+  [
+    ['recent', say('Recent', 'Recente')],
+    ['recipes', say('Recipes', 'Rețete')],
+    ['own', say('My foods', 'Ale mele')],
+  ] as const;
 
 export function FoodRow({
   name,
@@ -57,7 +59,12 @@ export function FoodRow({
         <span className="end">{formatWhole(kcal)}</span>
       </button>
       {onAdd && (
-        <IconButton icon="add" label={addLabel ?? `Adaugă ${name}`} onClick={onAdd} accent />
+        <IconButton
+          icon="add"
+          label={addLabel ?? say(`Add ${name}`, `Adaugă ${name}`)}
+          onClick={onAdd}
+          accent
+        />
       )}
     </li>
   );
@@ -81,7 +88,7 @@ function useFoods(): Food[] {
   const own = foods.use();
   return useMemo(() => {
     const ids = new Set(own.map((food) => food.id));
-    return [...own, ...FOODS.filter((food) => !ids.has(food.id))];
+    return [...own, ...foodList().filter((food) => !ids.has(food.id))];
   }, [own]);
 }
 
@@ -132,11 +139,13 @@ function TypeCode({
     done(code);
   };
   return (
-    <Sheet title="Scrie codul de bare" close={close}>
+    <Sheet title={say('Type the barcode', 'Scrie codul de bare')} close={close}>
       {why && <p className="soft sheet-why">{why}</p>}
       <div className="field">
         <label htmlFor="barcode">
-          <span className="soft small">Cifrele de sub cod</span>
+          <span className="soft small">
+            {say('The digits under the code', 'Cifrele de sub cod')}
+          </span>
         </label>
         <div className="input">
           <input
@@ -156,7 +165,7 @@ function TypeCode({
       </div>
       <div className="sheet-foot">
         <button type="button" className="button" disabled={!ready} onClick={look}>
-          Caută produsul
+          {say('Find the product', 'Caută produsul')}
         </button>
       </div>
     </Sheet>
@@ -174,13 +183,24 @@ function useScanner(found: (food: Food) => void) {
     try {
       const food = await findBarcode(code);
       if (food) return found(food);
-      toast('Produsul nu este în Open Food Facts. Îl poți scrie de pe etichetă.');
+      toast(
+        say(
+          'This product is not in Open Food Facts. You can copy it from the label.',
+          'Produsul nu este în Open Food Facts. Îl poți scrie de pe etichetă.',
+        ),
+      );
       openFoodForm({ barcode: code, done: found });
     } catch {
-      toast('Nu am putut căuta produsul. Verifică internetul.', {
-        label: 'Încearcă iar',
-        run: () => look(code),
-      });
+      toast(
+        say(
+          'Could not look up the product. Check your internet connection.',
+          'Nu am putut căuta produsul. Verifică internetul.',
+        ),
+        {
+          label: say('Try again', 'Încearcă iar'),
+          run: () => look(code),
+        },
+      );
     } finally {
       setBusy(false);
     }
@@ -190,13 +210,26 @@ function useScanner(found: (food: Food) => void) {
 
   const scan = async () => {
     if (!isPhone) return type();
-    const result = await scanBarcode(() => toast('Telefonul pregătește cititorul de coduri.'));
+    const result = await scanBarcode(() =>
+      toast(
+        say(
+          'The phone is getting the barcode reader ready.',
+          'Telefonul pregătește cititorul de coduri.',
+        ),
+      ),
+    );
     if ('code' in result) return look(result.code);
     if (result.problem === 'closed') return;
     type(
       result.problem === 'installing'
-        ? 'Cititorul de coduri încă se descarcă. Până atunci scrie codul aici.'
-        : 'Cititorul de coduri nu merge pe acest telefon. Scrie codul aici.',
+        ? say(
+            'The barcode reader is still downloading. Until then, type the code here.',
+            'Cititorul de coduri încă se descarcă. Până atunci scrie codul aici.',
+          )
+        : say(
+            'The barcode reader does not work on this phone. Type the code here.',
+            'Cititorul de coduri nu merge pe acest telefon. Scrie codul aici.',
+          ),
     );
   };
   return { scan, busy };
@@ -245,7 +278,7 @@ function Results({
           <FoodRow
             key={recipe.id}
             name={recipe.name}
-            detail={`Rețetă · ${portionsText(recipe)}`}
+            detail={`${say('Recipe', 'Rețetă')} · ${portionsText(recipe)}`}
             kcal={recipePortion(recipe).kcal}
             onPress={() => pickRecipe?.(recipe)}
           />
@@ -253,30 +286,48 @@ function Results({
         {found.map(row)}
       </ul>
       {found.length + meals.length === 0 && (
-        <p className="note">Nimic cu acest nume printre alimentele de pe telefon.</p>
+        <p className="note">
+          {say(
+            'Nothing with this name among the foods on the phone.',
+            'Nimic cu acest nume printre alimentele de pe telefon.',
+          )}
+        </p>
       )}
       {online.state === 'asleep' && (
         <button type="button" className="row online" onClick={ask}>
           <Icon name="search" />
           <span className="grow">
-            Caută „{query.trim()}” în magazine
-            <small>Produse ambalate din Open Food Facts, cu internet</small>
+            {say(`Search stores for “${query.trim()}”`, `Caută „${query.trim()}” în magazine`)}
+            <small>
+              {say(
+                'Packaged products from Open Food Facts, needs internet',
+                'Produse ambalate din Open Food Facts, cu internet',
+              )}
+            </small>
           </span>
         </button>
       )}
       {online.state === 'busy' && <Waiting />}
       {online.state === 'failed' && (
-        <Empty title="Fără răspuns" text="Verifică internetul și încearcă din nou.">
+        <Empty
+          title={say('No answer', 'Fără răspuns')}
+          text={say(
+            'Check your internet connection and try again.',
+            'Verifică internetul și încearcă din nou.',
+          )}
+        >
           <button type="button" className="button plain" onClick={ask}>
-            Încearcă din nou
+            {say('Try again', 'Încearcă din nou')}
           </button>
         </Empty>
       )}
       {online.state === 'ready' && (
         <>
-          <h2 className="list-head">Din Open Food Facts</h2>
+          <h2 className="list-head">{say('From Open Food Facts', 'Din Open Food Facts')}</h2>
           <ul>{online.found.filter((food) => !here.has(food.id)).map(row)}</ul>
-          {online.found.length === 0 && <p className="note">Nici acolo nu apare.</p>}
+          {online.found.length === 0 && (
+            <p className="note">{say('Not there either.', 'Nici acolo nu apare.')}</p>
+          )}
         </>
       )}
       <button
@@ -285,7 +336,9 @@ function Results({
         onClick={() => openFoodForm({ name: query.trim(), done: pick })}
       >
         <Icon name="add" />
-        <span className="grow">Adaugă „{query.trim()}” de mână</span>
+        <span className="grow">
+          {say(`Add “${query.trim()}” by hand`, `Adaugă „${query.trim()}” de mână`)}
+        </span>
       </button>
     </>
   );
@@ -294,7 +347,7 @@ function Results({
 function Waiting() {
   return (
     <div className="waiting" role="status">
-      <span className="unseen">Caut</span>
+      <span className="unseen">{say('Searching', 'Caut')}</span>
       {[0, 1, 2, 3].map((row) => (
         <div key={row}>
           <i />
@@ -323,8 +376,8 @@ function FoodPage({ place, close }: { place: Place; close: () => void }) {
   const quickly = (entry: DiaryEntry) => {
     tapLight();
     note(entry);
-    toast(`${entry.name}, ${amountText(entry)}`, {
-      label: 'Schimbă',
+    toast(`${entryName(entry)}, ${amountText(entry)}`, {
+      label: say('Edit', 'Schimbă'),
       run: () => openEntry(entry),
     });
   };
@@ -350,7 +403,7 @@ function FoodPage({ place, close }: { place: Place; close: () => void }) {
       className="foods"
       actions={
         <button type="button" className="text-button" onClick={() => openNumbers(place, note)}>
-          Doar calorii
+          {say('Quick calories', 'Doar calorii')}
         </button>
       }
       head={
@@ -358,18 +411,20 @@ function FoodPage({ place, close }: { place: Place; close: () => void }) {
           <SearchField
             value={query}
             onChange={setQuery}
-            label="Caută un aliment"
+            label={say('Search for a food', 'Caută un aliment')}
             action={
               <IconButton
                 icon="barcode_scanner"
-                label="Scanează codul de bare"
+                label={say('Scan the barcode', 'Scanează codul de bare')}
                 onClick={scan}
                 disabled={busy}
                 accent
               />
             }
           />
-          {!query.trim() && <Segments label="Lista" value={tab} options={TABS} onChange={setTab} />}
+          {!query.trim() && (
+            <Segments label={say('List', 'Lista')} value={tab} options={TABS()} onChange={setTab} />
+          )}
         </>
       }
       foot={
@@ -377,10 +432,10 @@ function FoodPage({ place, close }: { place: Place; close: () => void }) {
           <div className="page-foot added">
             <span className="grow">
               <b>{formatWhole(count.reduce((all, entry) => all + entry.kcal, 0))} kcal</b>
-              <small>adăugate acum</small>
+              <small>{say('added now', 'adăugate acum')}</small>
             </span>
             <button type="button" className="button" onClick={close}>
-              Gata
+              {say('Done', 'Gata')}
             </button>
           </div>
         )
@@ -397,26 +452,32 @@ function FoodPage({ place, close }: { place: Place; close: () => void }) {
                 {recent.map((entry) => (
                   <FoodRow
                     key={entry.id}
-                    name={entry.name}
+                    name={entryName(entry)}
                     detail={amountText(entry)}
                     kcal={entry.kcal}
                     onPress={() => again(entry)}
                     onAdd={() => quickly(eatAgain(entry, place))}
-                    addLabel={`Adaugă din nou ${entry.name}`}
+                    addLabel={say(
+                      `Add ${entryName(entry)} again`,
+                      `Adaugă din nou ${entryName(entry)}`,
+                    )}
                   />
                 ))}
               </ul>
             ) : (
               <Empty
-                title="Caută primul aliment"
-                text="Scrie-i numele sau scanează codul de bare. Ce mănânci des apare apoi aici."
+                title={say('Find your first food', 'Caută primul aliment')}
+                text={say(
+                  'Type its name or scan the barcode. What you eat often will then show up here.',
+                  'Scrie-i numele sau scanează codul de bare. Ce mănânci des apare apoi aici.',
+                )}
               />
             ))}
           {tab === 'recipes' && (
             <>
               <button type="button" className="row online" onClick={() => openRecipe()}>
                 <Icon name="add" />
-                <span className="grow">Rețetă nouă</span>
+                <span className="grow">{say('New recipe', 'Rețetă nouă')}</span>
               </button>
               <ul>
                 {cooked.map((recipe) => (
@@ -433,7 +494,7 @@ function FoodPage({ place, close }: { place: Place; close: () => void }) {
                     </button>
                     <IconButton
                       icon="edit"
-                      label={`Schimbă rețeta ${recipe.name}`}
+                      label={say(`Edit recipe ${recipe.name}`, `Schimbă rețeta ${recipe.name}`)}
                       onClick={() => openRecipe(recipe.id)}
                     />
                   </li>
@@ -441,8 +502,11 @@ function FoodPage({ place, close }: { place: Place; close: () => void }) {
               </ul>
               {cooked.length === 0 && (
                 <Empty
-                  title="Nicio rețetă"
-                  text="Pune ingredientele o dată, apoi adaugi porția dintr-o atingere."
+                  title={say('No recipes', 'Nicio rețetă')}
+                  text={say(
+                    'Enter the ingredients once, then add a serving with one tap.',
+                    'Pune ingredientele o dată, apoi adaugi porția dintr-o atingere.',
+                  )}
                 />
               )}
             </>
@@ -455,7 +519,7 @@ function FoodPage({ place, close }: { place: Place; close: () => void }) {
                 onClick={() => openFoodForm({ done: pick })}
               >
                 <Icon name="add" />
-                <span className="grow">Aliment nou</span>
+                <span className="grow">{say('New food', 'Aliment nou')}</span>
               </button>
               <ul>
                 {own.map((food) => (
@@ -469,7 +533,7 @@ function FoodPage({ place, close }: { place: Place; close: () => void }) {
                     </button>
                     <IconButton
                       icon="edit"
-                      label={`Schimbă ${food.name}`}
+                      label={say(`Edit ${food.name}`, `Schimbă ${food.name}`)}
                       onClick={() => openFoodForm({ old: food })}
                     />
                   </li>
@@ -477,8 +541,11 @@ function FoodPage({ place, close }: { place: Place; close: () => void }) {
               </ul>
               {own.length === 0 && (
                 <Empty
-                  title="Niciun aliment al tău"
-                  text="Aici stau alimentele scrise de tine și produsele scanate."
+                  title={say('No foods of your own', 'Niciun aliment al tău')}
+                  text={say(
+                    'Foods you typed in and products you scanned are kept here.',
+                    'Aici stau alimentele scrise de tine și produsele scanate.',
+                  )}
                 />
               )}
             </>
@@ -499,7 +566,7 @@ function PickFoodPage({ done, close }: { done: (food: Food) => void; close: () =
   const { scan, busy } = useScanner(pick);
   return (
     <Screen
-      title="Alege un ingredient"
+      title={say('Choose an ingredient', 'Alege un ingredient')}
       large={false}
       back={close}
       className="foods"
@@ -507,11 +574,11 @@ function PickFoodPage({ done, close }: { done: (food: Food) => void; close: () =
         <SearchField
           value={query}
           onChange={setQuery}
-          label="Caută un aliment"
+          label={say('Search for a food', 'Caută un aliment')}
           action={
             <IconButton
               icon="barcode_scanner"
-              label="Scanează codul de bare"
+              label={say('Scan the barcode', 'Scanează codul de bare')}
               onClick={scan}
               disabled={busy}
               accent

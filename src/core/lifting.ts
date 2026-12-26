@@ -1,3 +1,4 @@
+import { say } from './language.ts';
 import type { SetEntry, SetKind, Tracking, Workout, WorkoutItem } from './types.ts';
 
 export type Done = Pick<SetEntry, 'kg' | 'reps' | 'sec' | 'km' | 'kind'>;
@@ -152,9 +153,9 @@ export function lastTime(
 /** What is written in front of a set: its number among the working sets, or a letter. */
 export function setMark(sets: readonly SetEntry[], at: number): string {
   const kind = sets[at]?.kind;
-  if (kind === 'warmup') return 'Î';
+  if (kind === 'warmup') return say('W', 'Î');
   if (kind === 'drop') return 'D';
-  if (kind === 'failure') return 'E';
+  if (kind === 'failure') return say('F', 'E');
   return String(sets.slice(0, at + 1).filter((set) => !isWarmup(set.kind)).length);
 }
 

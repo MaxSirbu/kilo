@@ -1,5 +1,6 @@
 import { type PointerEvent, useRef, useState } from 'react';
 import { formatClock, formatNumber, fromUnits, toUnits } from '../core/format.ts';
+import { say, texts } from '../core/language.ts';
 import type { SetEntry, SetKind } from '../core/types.ts';
 import { changeSettings, DEFAULTS, settings } from '../data/store.ts';
 import { tapLight } from '../native/phone.ts';
@@ -12,7 +13,7 @@ type Close = () => void;
 
 export function NoteSheet({
   title,
-  label = 'Notă',
+  label = say('Note', 'Notă'),
   value,
   save,
   close,
@@ -38,7 +39,7 @@ export function NoteSheet({
             close();
           }}
         >
-          Salvează
+          {say('Save', 'Salvează')}
         </button>
       </div>
     </Sheet>
@@ -62,12 +63,12 @@ export function RestSheet({
     setRest(Math.max(0, Math.min(900, rest + seconds)));
   };
   return (
-    <Sheet title="Pauza dintre serii" close={close}>
+    <Sheet title={say('Rest between sets', 'Pauza dintre serii')} close={close}>
       <div className="stepper">
         <button type="button" className="button plain" onClick={() => step(-15)}>
           −15 s
         </button>
-        <output className="stepper-value">{rest ? formatClock(rest) : 'Fără'}</output>
+        <output className="stepper-value">{rest ? formatClock(rest) : say('None', 'Fără')}</output>
         <button type="button" className="button plain" onClick={() => step(15)}>
           +15 s
         </button>
@@ -81,7 +82,7 @@ export function RestSheet({
             aria-pressed={seconds === rest}
             onClick={() => setRest(seconds)}
           >
-            {seconds ? formatClock(seconds) : 'Fără'}
+            {seconds ? formatClock(seconds) : say('None', 'Fără')}
           </button>
         ))}
       </div>
@@ -94,7 +95,7 @@ export function RestSheet({
             close();
           }}
         >
-          Salvează
+          {say('Save', 'Salvează')}
         </button>
       </div>
     </Sheet>
@@ -102,16 +103,16 @@ export function RestSheet({
 }
 
 const RPES = [6, 7, 7.5, 8, 8.5, 9, 9.5, 10];
-const LEFT: Record<number, string> = {
-  6: 'mai puteai cam 4 repetări',
-  7: 'mai puteai 3 repetări',
-  7.5: 'mai puteai 2-3 repetări',
-  8: 'mai puteai 2 repetări',
-  8.5: 'mai puteai 1-2 repetări',
-  9: 'mai puteai o repetare',
-  9.5: 'poate mai puteai una',
-  10: 'nu mai puteai niciuna',
-};
+const LEFT: Record<number, string> = texts({
+  6: ['about 4 more reps possible', 'mai puteai cam 4 repetări'],
+  7: ['3 more reps possible', 'mai puteai 3 repetări'],
+  7.5: ['2-3 more reps possible', 'mai puteai 2-3 repetări'],
+  8: ['2 more reps possible', 'mai puteai 2 repetări'],
+  8.5: ['1-2 more reps possible', 'mai puteai 1-2 repetări'],
+  9: ['1 more rep possible', 'mai puteai o repetare'],
+  9.5: ['maybe 1 more rep possible', 'poate mai puteai una'],
+  10: ['no more reps possible', 'nu mai puteai niciuna'],
+});
 
 export function SetSheet({
   set,
@@ -126,8 +127,8 @@ export function SetSheet({
 }) {
   const [rpe, setRpe] = useState(set.rpe);
   return (
-    <Sheet title="Felul seriei" close={close}>
-      <div role="radiogroup" aria-label="Felul seriei">
+    <Sheet title={say('Type of set', 'Felul seriei')} close={close}>
+      <div role="radiogroup" aria-label={say('Type of set', 'Felul seriei')}>
         {(Object.keys(KINDS) as SetKind[]).map((kind) => (
           <button
             key={kind}
@@ -141,16 +142,18 @@ export function SetSheet({
             }}
           >
             <span className={`set-mark ${kind}`}>
-              {{ normal: '1', warmup: 'Î', drop: 'D', failure: 'E' }[kind]}
+              {{ normal: '1', warmup: say('W', 'Î'), drop: 'D', failure: say('F', 'E') }[kind]}
             </span>
             <span className="grow">{KINDS[kind]}</span>
             {set.kind === kind && <Icon name="check" />}
           </button>
         ))}
       </div>
-      <h3 className="heading">Cât de greu a fost</h3>
+      <h3 className="heading">{say('How hard it was', 'Cât de greu a fost')}</h3>
       <p className="note small">
-        {rpe ? `RPE ${formatNumber(rpe)}: ${LEFT[rpe]}` : 'RPE: efortul seriei, de la 6 la 10.'}
+        {rpe
+          ? `RPE ${formatNumber(rpe)}: ${LEFT[rpe]}`
+          : say('RPE: the effort of the set, from 6 to 10.', 'RPE: efortul seriei, de la 6 la 10.')}
       </p>
       <div className="chips wrap">
         {RPES.map((value) => (
@@ -178,7 +181,7 @@ export function SetSheet({
             remove();
           }}
         >
-          Șterge seria
+          {say('Delete set', 'Șterge seria')}
         </button>
       </div>
     </Sheet>
@@ -191,9 +194,9 @@ const BARS = [20, 15, 10, 7.5];
 export function PlatesSheet({ close }: { close: Close }) {
   const { bar, plates, units } = settings.use();
   return (
-    <Sheet title="Bara și discurile" close={close}>
+    <Sheet title={say('Bar and plates', 'Bara și discurile')} close={close}>
       <NumberField
-        label="Greutatea barei"
+        label={say('Weight of the bar', 'Greutatea barei')}
         unit={units}
         value={toUnits(bar, units)}
         onChange={(value) =>
@@ -213,7 +216,7 @@ export function PlatesSheet({ close }: { close: Close }) {
           </button>
         ))}
       </div>
-      <h3 className="heading">Discuri în sală</h3>
+      <h3 className="heading">{say('Plates at the gym', 'Discuri în sală')}</h3>
       <div className="chips wrap">
         {PLATES.map((kg) => {
           const here = plates.includes(kg);
@@ -258,7 +261,12 @@ export function SupersetSheet({
   const [chosen, setChosen] = useState([first]);
   return (
     <Sheet title="Superset" close={close}>
-      <p className="note">Alege exercițiile făcute unul după altul, fără pauză între ele.</p>
+      <p className="note">
+        {say(
+          'Choose the exercises done one after another, with no rest between them.',
+          'Alege exercițiile făcute unul după altul, fără pauză între ele.',
+        )}
+      </p>
       {rows.map((row) => {
         const here = chosen.includes(row.id);
         return (
@@ -287,7 +295,9 @@ export function SupersetSheet({
             close();
           }}
         >
-          Leagă {chosen.length > 1 ? `${chosen.length} exerciții` : 'exercițiile'}
+          {chosen.length > 1
+            ? say(`Link ${chosen.length} exercises`, `Leagă ${chosen.length} exerciții`)
+            : say('Link exercises', 'Leagă exercițiile')}
         </button>
       </div>
     </Sheet>
@@ -352,7 +362,10 @@ export function OrderSheet({
             <button
               type="button"
               className="icon-button handle"
-              aria-label={`Mută ${row.name}. Folosește săgețile`}
+              aria-label={say(
+                `Move ${row.name}. Use the arrow keys`,
+                `Mută ${row.name}. Folosește săgețile`,
+              )}
               onPointerDown={(event: PointerEvent<HTMLElement>) => {
                 event.currentTarget.setPointerCapture(event.pointerId);
                 from.current = event.clientY;
@@ -378,7 +391,7 @@ export function OrderSheet({
       </ol>
       <div className="sheet-foot">
         <button type="button" className="button" onClick={close}>
-          Gata
+          {say('Done', 'Gata')}
         </button>
       </div>
     </Sheet>

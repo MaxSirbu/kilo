@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { formatNumber, formatWhole } from '../core/format.ts';
 import { newId } from '../core/id.ts';
+import { say } from '../core/language.ts';
 import { amountOf, recipePortion, recipeTotal } from '../core/nutrition.ts';
 import type { Recipe } from '../core/types.ts';
+import { listedFood } from '../data/foods.ts';
 import { recipes } from '../data/store.ts';
 import { Icon, IconButton } from '../ui/Icon.tsx';
 import { ask, openPage, toast } from '../ui/layers.tsx';
@@ -24,10 +26,10 @@ function RecipePage({ id, close }: { id?: string; close: () => void }) {
   const leave = async () => {
     if (changed && recipe.items.length > 0) {
       const yes = await ask({
-        title: 'Ieși fără să salvezi?',
-        text: 'Schimbările din rețetă se pierd.',
-        yes: 'Ieși',
-        no: 'Rămâi',
+        title: say('Leave without saving?', 'Ieși fără să salvezi?'),
+        text: say('Your changes to the recipe will be lost.', 'Schimbările din rețetă se pierd.'),
+        yes: say('Leave', 'Ieși'),
+        no: say('Stay', 'Rămâi'),
         bad: true,
       });
       if (!yes) return;
@@ -43,19 +45,19 @@ function RecipePage({ id, close }: { id?: string; close: () => void }) {
 
   return (
     <Screen
-      title={old ? 'Schimbă rețeta' : 'Rețetă nouă'}
+      title={old ? say('Edit recipe', 'Schimbă rețeta') : say('New recipe', 'Rețetă nouă')}
       large={false}
       back={leave}
       actions={
         old && (
           <IconButton
             icon="delete"
-            label="Șterge rețeta"
+            label={say('Delete the recipe', 'Șterge rețeta')}
             onClick={() => {
               recipes.remove(old.id);
               close();
-              toast('Rețeta a fost ștearsă.', {
-                label: 'Anulează',
+              toast(say('Recipe deleted.', 'Rețeta a fost ștearsă.'), {
+                label: say('Undo', 'Anulează'),
                 run: () => recipes.put(old),
               });
             }}
@@ -71,54 +73,57 @@ function RecipePage({ id, close }: { id?: string; close: () => void }) {
             onClick={() => {
               recipes.put({ ...recipe, name: recipe.name.trim() });
               close();
-              toast('Rețeta a fost salvată.');
+              toast(say('Recipe saved.', 'Rețeta a fost salvată.'));
             }}
           >
-            Salvează rețeta
+            {say('Save recipe', 'Salvează rețeta')}
           </button>
         </div>
       }
     >
       <TextField
-        label="Nume"
+        label={say('Name', 'Nume')}
         value={recipe.name}
         onChange={(name) => setRecipe((now) => ({ ...now, name }))}
         focus={!old}
       />
       <NumberField
-        label="Câte porții ies"
+        label={say('Servings it makes', 'Câte porții ies')}
         value={recipe.portions || undefined}
         onChange={(portions) => setRecipe((now) => ({ ...now, portions: portions ?? 0 }))}
       />
-      <h2 className="heading">Ingrediente</h2>
+      <h2 className="heading">{say('Ingredients', 'Ingrediente')}</h2>
       <ul className="lines">
-        {recipe.items.map((item, at) => (
-          <li key={at} className="food">
-            <button
-              type="button"
-              className="row row-main"
-              onClick={() => openGrams(item.food, item.grams, (grams) => setItem(at, grams))}
-            >
-              <span className="grow">
-                <span className="food-name">{item.food.name}</span>
-                <small>
-                  {formatNumber(Math.round(item.grams))} {item.food.unit}
-                </small>
-              </span>
-              <span className="end">{formatWhole(amountOf(item.food, item.grams).kcal)}</span>
-            </button>
-            <IconButton
-              icon="close"
-              label={`Scoate ${item.food.name}`}
-              onClick={() =>
-                setRecipe((now) => ({
-                  ...now,
-                  items: now.items.filter((_, place) => place !== at),
-                }))
-              }
-            />
-          </li>
-        ))}
+        {recipe.items.map((item, at) => {
+          const food = listedFood(item.food.id) ?? item.food;
+          return (
+            <li key={at} className="food">
+              <button
+                type="button"
+                className="row row-main"
+                onClick={() => openGrams(food, item.grams, (grams) => setItem(at, grams))}
+              >
+                <span className="grow">
+                  <span className="food-name">{food.name}</span>
+                  <small>
+                    {formatNumber(Math.round(item.grams))} {food.unit}
+                  </small>
+                </span>
+                <span className="end">{formatWhole(amountOf(food, item.grams).kcal)}</span>
+              </button>
+              <IconButton
+                icon="close"
+                label={say(`Remove ${food.name}`, `Scoate ${food.name}`)}
+                onClick={() =>
+                  setRecipe((now) => ({
+                    ...now,
+                    items: now.items.filter((_, place) => place !== at),
+                  }))
+                }
+              />
+            </li>
+          );
+        })}
       </ul>
       <button
         type="button"
@@ -132,15 +137,15 @@ function RecipePage({ id, close }: { id?: string; close: () => void }) {
         }
       >
         <Icon name="add" />
-        <span className="grow">Adaugă un ingredient</span>
+        <span className="grow">{say('Add an ingredient', 'Adaugă un ingredient')}</span>
       </button>
       {recipe.items.length > 0 && (
         <>
-          <h2 className="heading">O porție</h2>
+          <h2 className="heading">{say('One serving', 'O porție')}</h2>
           <Values value={recipePortion(recipe)} />
           {recipe.portions > 1 && (
             <p className="note small">
-              Toată rețeta: {formatWhole(recipeTotal(recipe).kcal)} kcal.
+              {say('Whole recipe:', 'Toată rețeta:')} {formatWhole(recipeTotal(recipe).kcal)} kcal.
             </p>
           )}
         </>

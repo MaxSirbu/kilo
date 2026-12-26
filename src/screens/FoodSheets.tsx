@@ -2,9 +2,10 @@ import { useState } from 'react';
 import { energyOf } from '../core/energy.ts';
 import { count, formatNumber, formatShort, formatWhole } from '../core/format.ts';
 import { newId } from '../core/id.ts';
+import { say } from '../core/language.ts';
 import { amountOf, NOTHING, recipePortion } from '../core/nutrition.ts';
 import type { DiaryEntry, Food, MealSlot, Nutrients, Recipe } from '../core/types.ts';
-import { eat, eatNumbers, eatRecipe, foodOf, type Place } from '../data/meals.ts';
+import { eat, eatNumbers, eatRecipe, entryName, foodOf, type Place } from '../data/meals.ts';
 import { diary, foods, recipes } from '../data/store.ts';
 import { IconButton } from '../ui/Icon.tsx';
 import { ask, openSheet, Sheet, toast } from '../ui/layers.tsx';
@@ -16,28 +17,30 @@ type Close = () => void;
 export const amountText = (entry: DiaryEntry): string => {
   if (entry.grams !== undefined) return `${formatNumber(entry.grams)} ${entry.unit ?? 'g'}`;
   if (entry.portions !== undefined) {
-    return entry.portions === 1 ? '1 porție' : `${formatNumber(entry.portions)} porții`;
+    return entry.portions === 1
+      ? say('1 serving', '1 porție')
+      : `${formatNumber(entry.portions)} ${say('servings', 'porții')}`;
   }
-  return 'scris de mână';
+  return say('typed in', 'scris de mână');
 };
 
 export function Values({ value }: { value: Nutrients }) {
   return (
     <dl className="values">
       <div>
-        <dt>Calorii</dt>
+        <dt>{say('Calories', 'Calorii')}</dt>
         <dd>{formatWhole(value.kcal)}</dd>
       </div>
       <div>
-        <dt>Proteine</dt>
+        <dt>{say('Protein', 'Proteine')}</dt>
         <dd>{formatShort(value.protein)} g</dd>
       </div>
       <div>
-        <dt>Carbohidrați</dt>
+        <dt>{say('Carbs', 'Carbohidrați')}</dt>
         <dd>{formatShort(value.carbs)} g</dd>
       </div>
       <div>
-        <dt>Grăsimi</dt>
+        <dt>{say('Fat', 'Grăsimi')}</dt>
         <dd>{formatShort(value.fat)} g</dd>
       </div>
     </dl>
@@ -46,7 +49,7 @@ export function Values({ value }: { value: Nutrients }) {
 
 function SlotChips({ value, onChange }: { value: MealSlot; onChange: (slot: MealSlot) => void }) {
   return (
-    <div className="chips" role="radiogroup" aria-label="Masa">
+    <div className="chips" role="radiogroup" aria-label={say('Meal', 'Masa')}>
       {SLOT_ORDER.map((slot) => (
         <button
           key={slot}
@@ -127,18 +130,22 @@ function AmountSheet({
       <div className="amount">
         <IconButton
           icon="remove"
-          label="Mai puțin"
+          label={say('Less', 'Mai puțin')}
           onClick={() => setTimes(Math.max(step, (times ?? 0) - step))}
         />
         <NumberField
-          label={portion < 0 ? 'Cantitate' : 'Câte'}
+          label={portion < 0 ? say('Amount', 'Cantitate') : say('How many', 'Câte')}
           unit={food.portions[portion]?.name ?? food.unit}
           value={times}
           onChange={setTimes}
         />
-        <IconButton icon="add" label="Mai mult" onClick={() => setTimes((times ?? 0) + step)} />
+        <IconButton
+          icon="add"
+          label={say('More', 'Mai mult')}
+          onClick={() => setTimes((times ?? 0) + step)}
+        />
       </div>
-      <div className="chips wrap" role="radiogroup" aria-label="Măsura">
+      <div className="chips wrap" role="radiogroup" aria-label={say('Measure', 'Măsura')}>
         <button
           type="button"
           role="radio"
@@ -146,7 +153,7 @@ function AmountSheet({
           className="chip"
           onClick={() => choose(-1)}
         >
-          {food.unit === 'ml' ? 'mililitri' : 'grame'}
+          {food.unit === 'ml' ? say('milliliters', 'mililitri') : say('grams', 'grame')}
         </button>
         {food.portions.map((one, at) => (
           <button
@@ -166,7 +173,7 @@ function AmountSheet({
       <div className="sheet-foot">
         {entry && <RemoveEntry entry={entry} close={close} />}
         <button type="button" className="button" disabled={!grams} onClick={keep}>
-          {entry || save ? 'Salvează' : 'Adaugă'}
+          {entry || save ? say('Save', 'Salvează') : say('Add', 'Adaugă')}
         </button>
       </div>
     </Sheet>
@@ -183,14 +190,17 @@ function RemoveEntry({ entry, close }: { entry: DiaryEntry; close: Close }) {
         removeEntry(entry);
       }}
     >
-      Șterge
+      {say('Delete', 'Șterge')}
     </button>
   );
 }
 
 export function removeEntry(entry: DiaryEntry) {
   diary.remove(entry.id);
-  toast(`„${entry.name}” a fost șters.`, { label: 'Anulează', run: () => diary.put(entry) });
+  toast(say(`“${entryName(entry)}” deleted.`, `„${entryName(entry)}” a fost șters.`), {
+    label: say('Undo', 'Anulează'),
+    run: () => diary.put(entry),
+  });
 }
 
 function PortionSheet({
@@ -214,13 +224,17 @@ function PortionSheet({
       <div className="amount">
         <IconButton
           icon="remove"
-          label="Mai puțin"
+          label={say('Less', 'Mai puțin')}
           onClick={() => setPortions(Math.max(0.5, (portions ?? 0) - 0.5))}
         />
-        <NumberField label="Câte porții" value={portions} onChange={setPortions} />
+        <NumberField
+          label={say('Servings', 'Câte porții')}
+          value={portions}
+          onChange={setPortions}
+        />
         <IconButton
           icon="add"
-          label="Mai mult"
+          label={say('More', 'Mai mult')}
           onClick={() => setPortions((portions ?? 0) + 0.5)}
         />
       </div>
@@ -240,18 +254,25 @@ function PortionSheet({
             close();
           }}
         >
-          {entry ? 'Salvează' : 'Adaugă'}
+          {entry ? say('Save', 'Salvează') : say('Add', 'Adaugă')}
         </button>
       </div>
     </Sheet>
   );
 }
 
-const NUMBERS = [
-  ['protein', 'Proteine'],
-  ['carbs', 'Carbohidrați'],
-  ['fat', 'Grăsimi'],
-] as const;
+const countedText = (kcal: number) =>
+  say(
+    `The macros add up to ${formatWhole(kcal)} kcal.`,
+    `Din macronutrienți ies ${formatWhole(kcal)} kcal.`,
+  );
+
+const NUMBERS = () =>
+  [
+    ['protein', say('Protein', 'Proteine')],
+    ['carbs', say('Carbs', 'Carbohidrați')],
+    ['fat', say('Fat', 'Grăsimi')],
+  ] as const;
 
 function NumbersSheet({
   place,
@@ -271,18 +292,26 @@ function NumbersSheet({
   const macros = { protein: rest.protein ?? 0, carbs: rest.carbs ?? 0, fat: rest.fat ?? 0 };
   const counted = Math.round(energyOf(macros));
   return (
-    <Sheet title={entry ? 'Schimbă valorile' : 'Doar calorii'} close={close}>
+    <Sheet
+      title={entry ? say('Edit values', 'Schimbă valorile') : say('Quick calories', 'Doar calorii')}
+      close={close}
+    >
       <NumberField
-        label="Calorii"
+        label={say('Calories', 'Calorii')}
         unit="kcal"
         value={kcal}
         onChange={setKcal}
         focus={!entry}
         whole
       />
-      <TextField label="Nume" value={name} onChange={setName} placeholder="De exemplu, prăjitură" />
+      <TextField
+        label={say('Name', 'Nume')}
+        value={name}
+        onChange={setName}
+        placeholder={say('For example, cake', 'De exemplu, prăjitură')}
+      />
       <div className="fields three">
-        {NUMBERS.map(([key, label]) => (
+        {NUMBERS().map(([key, label]) => (
           <NumberField
             key={key}
             label={label}
@@ -292,9 +321,7 @@ function NumbersSheet({
           />
         ))}
       </div>
-      {!kcal && counted > 0 && (
-        <p className="note small">Din macronutrienți ies {formatWhole(counted)} kcal.</p>
-      )}
+      {!kcal && counted > 0 && <p className="note small">{countedText(counted)}</p>}
       {slot && <SlotChips value={slot} onChange={setSlot} />}
       <div className="sheet-foot">
         {entry && <RemoveEntry entry={entry} close={close} />}
@@ -304,13 +331,13 @@ function NumbersSheet({
           disabled={!(kcal || counted)}
           onClick={() => {
             const values = { kcal: kcal || counted, ...macros };
-            const title = name.trim() || 'Calorii';
+            const title = name.trim() || say('Calories', 'Calorii');
             if (entry) diary.put({ ...entry, ...(slot && { slot }), name: title, ...values });
             else if (place && slot) done?.(eatNumbers(title, values, { ...place, slot }));
             close();
           }}
         >
-          {entry ? 'Salvează' : 'Adaugă'}
+          {entry ? say('Save', 'Salvează') : say('Add', 'Adaugă')}
         </button>
       </div>
     </Sheet>
@@ -372,7 +399,7 @@ function FoodForm({
   const save = () => {
     const portion =
       portionGrams && portionGrams > 0
-        ? [{ name: portionName.trim() || 'porție', grams: portionGrams }]
+        ? [{ name: portionName.trim() || say('serving', 'porție'), grams: portionGrams }]
         : [];
     const food: Food = {
       id: old?.id ?? newId(),
@@ -390,11 +417,28 @@ function FoodForm({
   };
 
   return (
-    <Sheet title={old ? 'Schimbă alimentul' : 'Aliment nou'} close={close} tall>
-      {code && <p className="note small">Cod de bare: {code}</p>}
-      <TextField label="Nume" value={name} onChange={setName} focus={!old && !typed} />
-      <TextField label="Marcă, dacă are" value={brand} onChange={setBrand} />
-      <div className="chips" role="radiogroup" aria-label="Se măsoară în">
+    <Sheet
+      title={old ? say('Edit food', 'Schimbă alimentul') : say('New food', 'Aliment nou')}
+      close={close}
+      tall
+    >
+      {code && (
+        <p className="note small">
+          {say('Barcode:', 'Cod de bare:')} {code}
+        </p>
+      )}
+      <TextField
+        label={say('Name', 'Nume')}
+        value={name}
+        onChange={setName}
+        focus={!old && !typed}
+      />
+      <TextField
+        label={say('Brand, if any', 'Marcă, dacă are')}
+        value={brand}
+        onChange={setBrand}
+      />
+      <div className="chips" role="radiogroup" aria-label={say('Measured in', 'Se măsoară în')}>
         {(['g', 'ml'] as const).map((key) => (
           <button
             key={key}
@@ -404,19 +448,21 @@ function FoodForm({
             className="chip"
             onClick={() => setUnit(key)}
           >
-            {key === 'g' ? 'Mâncare, în grame' : 'Băutură, în mililitri'}
+            {key === 'g'
+              ? say('Food, in grams', 'Mâncare, în grame')
+              : say('Drink, in milliliters', 'Băutură, în mililitri')}
           </button>
         ))}
       </div>
-      <h3 className="heading">Valori la 100 {unit}</h3>
+      <h3 className="heading">{say(`Values per 100 ${unit}`, `Valori la 100 ${unit}`)}</h3>
       <div className="fields">
         <NumberField
-          label="Calorii"
+          label={say('Calories', 'Calorii')}
           unit="kcal"
           value={values.kcal}
           onChange={(kcal) => setValues({ ...values, kcal })}
         />
-        {NUMBERS.map(([key, label]) => (
+        {NUMBERS().map(([key, label]) => (
           <NumberField
             key={key}
             label={label}
@@ -427,23 +473,36 @@ function FoodForm({
         ))}
       </div>
       {grams > 100.5 && (
-        <p className="problem">Macronutrienții nu pot trece de 100 g la 100 {unit}.</p>
+        <p className="problem">
+          {say(
+            `Macros cannot add up to more than 100 g per 100 ${unit}.`,
+            `Macronutrienții nu pot trece de 100 g la 100 ${unit}.`,
+          )}
+        </p>
       )}
       {odd && grams <= 100.5 && (
         <p className="note small">
-          Din macronutrienți ies {formatWhole(counted)} kcal. Verifică eticheta dacă diferența e
-          mare.
+          {countedText(counted)}{' '}
+          {say(
+            'Check the label if the difference is large.',
+            'Verifică eticheta dacă diferența e mare.',
+          )}
         </p>
       )}
-      <h3 className="heading">O porție, dacă vrei</h3>
+      <h3 className="heading">{say('A serving, if you like', 'O porție, dacă vrei')}</h3>
       <div className="fields">
         <TextField
-          label="Cum îi spui"
+          label={say('What to call it', 'Cum îi spui')}
           value={portionName}
           onChange={setPortionName}
-          placeholder="felie, bucată"
+          placeholder={say('slice, piece', 'felie, bucată')}
         />
-        <NumberField label="Cât are" unit={unit} value={portionGrams} onChange={setPortionGrams} />
+        <NumberField
+          label={say('Size', 'Cât are')}
+          unit={unit}
+          value={portionGrams}
+          onChange={setPortionGrams}
+        />
       </div>
       <div className="sheet-foot">
         {old && (
@@ -452,9 +511,12 @@ function FoodForm({
             className="button bad"
             onClick={async () => {
               const yes = await ask({
-                title: 'Ștergi alimentul?',
-                text: 'Zilele în care l-ai mâncat rămân la fel.',
-                yes: 'Șterge',
+                title: say('Delete the food?', 'Ștergi alimentul?'),
+                text: say(
+                  'The days when you ate it stay the same.',
+                  'Zilele în care l-ai mâncat rămân la fel.',
+                ),
+                yes: say('Delete', 'Șterge'),
                 bad: true,
               });
               if (!yes) return;
@@ -462,7 +524,7 @@ function FoodForm({
               close();
             }}
           >
-            Șterge
+            {say('Delete', 'Șterge')}
           </button>
         )}
         <button
@@ -471,7 +533,7 @@ function FoodForm({
           disabled={!name.trim() || grams > 100.5 || (values.kcal === undefined && !counted)}
           onClick={save}
         >
-          Salvează
+          {say('Save', 'Salvează')}
         </button>
       </div>
     </Sheet>
@@ -486,6 +548,6 @@ export const openFoodForm = (options: {
 }) => openSheet((close) => <FoodForm {...options} close={close} />);
 
 export const portionsText = (recipe: Recipe) =>
-  `${count(recipe.portions, 'porție', 'porții')}, ${formatWhole(recipePortion(recipe).kcal)} kcal ${
-    recipe.portions === 1 ? '' : 'fiecare'
+  `${count(recipe.portions, say('serving', 'porție'), say('servings', 'porții'))}, ${formatWhole(recipePortion(recipe).kcal)} kcal ${
+    recipe.portions === 1 ? '' : say('each', 'fiecare')
   }`.trim();

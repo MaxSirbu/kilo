@@ -1,3 +1,4 @@
+import { say } from '../core/language.ts';
 import { countRecords, type Records, recordsOf } from '../core/lifting.ts';
 import type { Exercise, Tracking } from '../core/types.ts';
 import { CATALOG } from './exercises.ts';
@@ -8,7 +9,7 @@ const catalog = new Map(CATALOG.map((exercise) => [exercise.id, exercise]));
 /** An exercise that is no longer known still shows its workouts. */
 const unknown = (id: string): Exercise => ({
   id,
-  name: 'Exercițiu șters',
+  name: say('Deleted exercise', 'Exercițiu șters'),
   muscle: 'full',
   also: [],
   equipment: 'other',

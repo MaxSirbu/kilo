@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App.tsx';
+import { say } from './core/language.ts';
 import { whenWritingFails } from './data/db.ts';
 import { load } from './data/store.ts';
 import './styles/base.css';
@@ -14,7 +15,14 @@ import { toast } from './ui/layers.tsx';
 const root = document.getElementById('root');
 if (!root) throw new Error('The page has no root');
 
-whenWritingFails(() => toast('Nu am putut salva. Verifică dacă telefonul mai are spațiu liber.'));
+whenWritingFails(() =>
+  toast(
+    say(
+      'Could not save. Check that the phone still has free space.',
+      'Nu am putut salva. Verifică dacă telefonul mai are spațiu liber.',
+    ),
+  ),
+);
 
 async function begin() {
   await load();
@@ -36,7 +44,9 @@ begin().then(
     );
   },
   () => {
-    root.textContent =
-      'Datele nu au putut fi citite. Închide aplicația, repornește telefonul și încearcă din nou.';
+    root.textContent = say(
+      'Your data could not be read. Close the app, restart the phone and try again.',
+      'Datele nu au putut fi citite. Închide aplicația, repornește telefonul și încearcă din nou.',
+    );
   },
 );

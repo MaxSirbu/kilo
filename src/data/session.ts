@@ -8,6 +8,7 @@ import {
   updateValues,
 } from '../core/editing.ts';
 import { newId } from '../core/id.ts';
+import { say } from '../core/language.ts';
 import { addRecord, isFilled, lastTime, previousSet, type RecordKind } from '../core/lifting.ts';
 import type { ActiveWorkout, SetEntry, Template, Workout, WorkoutItem } from '../core/types.ts';
 import { exerciseOf, recordsFrom, restOf, trackingOf } from './library.ts';
@@ -17,9 +18,9 @@ import { active, templates, workouts } from './store.ts';
 
 function nameNow(now: number): string {
   const hour = new Date(now).getHours();
-  if (hour >= 5 && hour < 11) return 'Antrenament de dimineață';
-  if (hour >= 11 && hour < 17) return 'Antrenament de prânz';
-  return 'Antrenament de seară';
+  if (hour >= 5 && hour < 11) return say('Morning workout', 'Antrenament de dimineață');
+  if (hour >= 11 && hour < 17) return say('Midday workout', 'Antrenament de prânz');
+  return say('Evening workout', 'Antrenament de seară');
 }
 
 export function start(from?: Template | Workout, now = Date.now()): ActiveWorkout {
@@ -129,7 +130,7 @@ export function nextSet(workout: ActiveWorkout): string | undefined {
   const current = workout.items.filter((item) => item.id === workout.rest?.itemId);
   for (const item of [...(inGroup.length ? inGroup : current), ...workout.items]) {
     const at = item.sets.findIndex((set) => !set.done);
-    if (at >= 0) return `${exerciseOf(item.exerciseId).name}, seria ${at + 1}`;
+    if (at >= 0) return `${exerciseOf(item.exerciseId).name}, ${say('set', 'seria')} ${at + 1}`;
   }
   return undefined;
 }

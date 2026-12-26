@@ -4,7 +4,7 @@ import { addDays, dayOf } from '../src/core/dates.ts';
 import { recipePortion } from '../src/core/nutrition.ts';
 import type { Food, Profile } from '../src/core/types.ts';
 import { CATALOG } from '../src/data/exercises.ts';
-import { FOODS } from '../src/data/foods.ts';
+import { foodList } from '../src/data/foods.ts';
 import {
   copyFromDayBefore,
   eat,
@@ -31,7 +31,7 @@ import { refreshTarget, targetFor } from '../src/data/target.ts';
 
 const TODAY = dayOf(Date.now());
 const lunch = { day: TODAY, slot: 'lunch' } as const;
-const rice = FOODS.find((food) => food.name === 'Orez alb fiert') as Food;
+const rice = foodList().find((food) => food.name === 'Boiled white rice') as Food;
 const product: Food = {
   id: 'off:594',
   name: 'Lapte',
@@ -39,7 +39,7 @@ const product: Food = {
   barcode: '594',
   unit: 'ml',
   per100: { kcal: 62, protein: 3.2, carbs: 4.7, fat: 3.5 },
-  portions: [{ name: 'porție', grams: 200 }],
+  portions: [{ name: 'serving', grams: 200 }],
   source: 'off',
 };
 
@@ -63,7 +63,7 @@ describe('writing down meals', () => {
     eatNumbers('Supă', { kcal: 210, protein: 9, carbs: 24, fat: 8 }, before);
     eat(rice, 50, { ...before, slot: 'dinner' });
     const copies = copyFromDayBefore(lunch);
-    expect(copies.map((entry) => entry.name)).toEqual(['Orez alb fiert', 'Supă']);
+    expect(copies.map((entry) => entry.name)).toEqual(['Boiled white rice', 'Supă']);
     expect(mealOf(diary.get(), lunch)).toHaveLength(2);
     expect(mealOf(diary.get(), before)).toHaveLength(2);
     expect(new Set(diary.get().map((entry) => entry.id)).size).toBe(5);
@@ -151,12 +151,15 @@ describe('the lists that come with the app', () => {
 
   test('the calories of the foods agree with their macronutrients', () => {
     // Fibre, alcohol and organic acids make some difference, a typing mistake makes more.
-    const wrong = FOODS.filter(({ name, per100: { kcal, protein, carbs, fat } }) => {
-      const counted = protein * 4 + carbs * 4 + fat * 9;
-      return (
-        !/^(bere|vin|tărie)/i.test(name) && Math.abs(counted - kcal) > Math.max(25, kcal * 0.25)
-      );
-    }).map((food) => `${food.name} ${food.per100.kcal}`);
+    const wrong = foodList()
+      .filter(({ name, per100: { kcal, protein, carbs, fat } }) => {
+        const counted = protein * 4 + carbs * 4 + fat * 9;
+        return (
+          !/^(alcohol-free beer|beer|red wine|white wine|spirits)/i.test(name) &&
+          Math.abs(counted - kcal) > Math.max(25, kcal * 0.25)
+        );
+      })
+      .map((food) => `${food.name} ${food.per100.kcal}`);
     expect(wrong).toEqual([]);
   });
 });

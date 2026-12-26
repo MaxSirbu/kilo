@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { say } from '../core/language.ts';
 import type { Exercise, Muscle } from '../core/types.ts';
 import { picturesOf } from '../data/pictures.ts';
 import { BODY } from './body-paths.ts';
@@ -51,7 +52,7 @@ export function Movement({ exercise }: { exercise: Exercise }) {
     <img
       key={path}
       src={path}
-      alt={at === 0 ? `Cum se face ${exercise.name}` : ''}
+      alt={at === 0 ? say(`How to do ${exercise.name}`, `Cum se face ${exercise.name}`) : ''}
       width={512}
       height={512}
       data-hidden={at === 1 && !end}
@@ -63,7 +64,11 @@ export function Movement({ exercise }: { exercise: Exercise }) {
     <button
       type="button"
       className="movement"
-      aria-label={moving ? 'Oprește mișcarea' : 'Arată mișcarea'}
+      aria-label={
+        moving
+          ? say('Stop the movement', 'Oprește mișcarea')
+          : say('Show the movement', 'Arată mișcarea')
+      }
       onClick={() => {
         // While it stands still, a tap moves it by one position.
         if (moving) setMoving(false);

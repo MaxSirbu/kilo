@@ -1,3 +1,4 @@
+import { say } from '../core/language.ts';
 import { addSamples } from '../data/samples.ts';
 import { changeSettings, templates } from '../data/store.ts';
 import { Screen } from '../ui/parts.tsx';
@@ -13,12 +14,12 @@ export function WelcomePage() {
   };
   return (
     <Screen
-      title="Bun venit în Kilo"
+      title={say('Welcome to Kilo', 'Bun venit în Kilo')}
       className="welcome"
       foot={
         <div className="page-foot two">
           <button type="button" className="button plain" onClick={enter}>
-            Mai târziu
+            {say('Later', 'Mai târziu')}
           </button>
           <button
             type="button"
@@ -29,17 +30,19 @@ export function WelcomePage() {
               enter();
             }}
           >
-            Începe
+            {say('Start', 'Începe')}
           </button>
         </div>
       }
     >
       <p className="note">
-        Răspunde la câteva întrebări și îți calculez ținta de calorii. Totul rămâne pe telefonul
-        tău.
+        {say(
+          'Answer a few questions to get your calorie target. Everything stays on your phone.',
+          'Răspunde la câteva întrebări și îți calculez ținta de calorii. Totul rămâne pe telefonul tău.',
+        )}
       </p>
       <button type="button" className="text-button" onClick={restore}>
-        Am deja o copie Kilo
+        {say('I already have a Kilo backup', 'Am deja o copie Kilo')}
       </button>
       {form}
     </Screen>

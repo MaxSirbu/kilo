@@ -1,6 +1,7 @@
 import { type ReactNode, type UIEvent, useEffect, useId, useState } from 'react';
 import { dayOf } from '../core/dates.ts';
-import { formatNumber, readNumber } from '../core/format.ts';
+import { formatForField, readNumber } from '../core/format.ts';
+import { say } from '../core/language.ts';
 import { createStore } from '../data/store.ts';
 import { Icon, IconButton, type IconName } from './Icon.tsx';
 
@@ -42,7 +43,7 @@ export function Screen({
   return (
     <section className={`screen ${className}${bare ? ' bare' : ''}`}>
       <header className={moved ? 'bar moved' : 'bar'}>
-        {back && <IconButton icon={backIcon} label="Înapoi" onClick={back} />}
+        {back && <IconButton icon={backIcon} label={say('Back', 'Înapoi')} onClick={back} />}
         <div className={large ? 'bar-title late' : 'bar-title'} aria-hidden={large}>
           {barTitle ?? title}
         </div>
@@ -141,8 +142,7 @@ export function TextField({
   );
 }
 
-const written = (value: number | undefined) =>
-  value === undefined ? '' : formatNumber(value).replace(/\./g, '');
+const written = (value: number | undefined) => (value === undefined ? '' : formatForField(value));
 
 /** A number typed with the keyboard of the phone. A comma and a point both work. */
 export function NumberField({
@@ -223,7 +223,11 @@ export function SearchField({
           onKeyDown={(event) => event.key === 'Enter' && event.currentTarget.blur()}
         />
         {value ? (
-          <IconButton icon="close" label="Golește căutarea" onClick={() => onChange('')} />
+          <IconButton
+            icon="close"
+            label={say('Clear the search', 'Golește căutarea')}
+            onClick={() => onChange('')}
+          />
         ) : (
           action
         )}

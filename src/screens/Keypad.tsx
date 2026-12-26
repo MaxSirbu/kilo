@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { formatNumber, toUnits, type Units } from '../core/format.ts';
+import { say } from '../core/language.ts';
 import { platesFor } from '../core/lifting.ts';
 import { settings } from '../data/store.ts';
 import { tapLight } from '../native/phone.ts';
@@ -46,19 +47,23 @@ export function Keypad({
     </button>
   );
   return (
-    <section className="keypad" aria-label="Tastatură pentru serii">
+    <section className="keypad" aria-label={say('Keypad for sets', 'Tastatură pentru serii')}>
       {children}
       <div className="keys">
         {['1', '2', '3'].map(digit)}
-        <button className="side" aria-label="Ascunde tastatura" {...press(onHide)}>
+        <button
+          className="side"
+          aria-label={say('Hide the keypad', 'Ascunde tastatura')}
+          {...press(onHide)}
+        >
           <Icon name="keyboard_hide" />
         </button>
         {['4', '5', '6'].map(digit)}
         <div className="side pair">
-          <button aria-label="Mai puțin" {...press(() => onStep(-1))}>
+          <button aria-label={say('Less', 'Mai puțin')} {...press(() => onStep(-1))}>
             <Icon name="remove" />
           </button>
-          <button aria-label="Mai mult" {...press(() => onStep(1))}>
+          <button aria-label={say('More', 'Mai mult')} {...press(() => onStep(1))}>
             <Icon name="add" />
           </button>
         </div>
@@ -68,7 +73,7 @@ export function Keypad({
         </button>
         {comma === null ? <span /> : digit(comma)}
         {digit('0')}
-        <button aria-label="Șterge" {...press(onDelete)}>
+        <button aria-label={say('Delete', 'Șterge')} {...press(onDelete)}>
           <Icon name="backspace" />
         </button>
       </div>
@@ -93,10 +98,13 @@ export function PlateBar({
   const show = (value: number) => formatNumber(toUnits(value, units));
   const words =
     kg < bar
-      ? `Mai puțin decât bara de ${show(bar)} ${units}`
+      ? say(
+          `Less than the ${show(bar)} ${units} bar`,
+          `Mai puțin decât bara de ${show(bar)} ${units}`,
+        )
       : side.length === 0
-        ? 'Doar bara'
-        : `${side.map(show).join(' + ')} pe fiecare parte`;
+        ? say('Just the bar', 'Doar bara')
+        : `${side.map(show).join(' + ')} ${say('on each side', 'pe fiecare parte')}`;
   return (
     <button type="button" className="plates" onClick={onSetup}>
       <span className="plates-draw" aria-hidden="true">
@@ -114,7 +122,7 @@ export function PlateBar({
         {words}
         {missing > 0.001 && kg >= bar && (
           <small>
-            Mai lipsesc {show(missing)} {units}
+            {say(`${show(missing)} ${units} missing`, `Mai lipsesc ${show(missing)} ${units}`)}
           </small>
         )}
       </span>

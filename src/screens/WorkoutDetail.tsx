@@ -11,6 +11,7 @@ import {
   toUnits,
 } from '../core/format.ts';
 import { newId } from '../core/id.ts';
+import { say } from '../core/language.ts';
 import { isFilled, oneRepMax, setMark, workoutVolume } from '../core/lifting.ts';
 import type { Workout } from '../core/types.ts';
 import { exerciseOf, trackingOf, workoutRecords } from '../data/library.ts';
@@ -45,19 +46,25 @@ export function saveAsTemplate(workout: Workout) {
     order: last + 1,
     items: copyItems(workout.items),
   });
-  toast('Antrenamentul a fost salvat ca șablon.');
+  toast(say('Workout saved as a template.', 'Antrenamentul a fost salvat ca șablon.'));
 }
 
 export async function removeWorkout(workout: Workout): Promise<boolean> {
   const yes = await ask({
-    title: 'Ștergi antrenamentul?',
-    text: `„${workout.name}” și recordurile din el dispar din istoric.`,
-    yes: 'Șterge',
+    title: say('Delete the workout?', 'Ștergi antrenamentul?'),
+    text: say(
+      `“${workout.name}” and its records will be removed from your history.`,
+      `„${workout.name}” și recordurile din el dispar din istoric.`,
+    ),
+    yes: say('Delete', 'Șterge'),
     bad: true,
   });
   if (!yes) return false;
   workouts.remove(workout.id);
-  toast('Antrenamentul a fost șters.', { label: 'Anulează', run: () => workouts.put(workout) });
+  toast(say('Workout deleted.', 'Antrenamentul a fost șters.'), {
+    label: say('Undo', 'Anulează'),
+    run: () => workouts.put(workout),
+  });
   return true;
 }
 
@@ -72,25 +79,29 @@ function WorkoutDetail({ id, close, fresh }: { id: string; close: () => void; fr
 
   return (
     <Screen
-      title={fresh ? 'Antrenament salvat' : workout.name}
+      title={fresh ? say('Workout saved', 'Antrenament salvat') : workout.name}
       back={close}
       backIcon={fresh ? 'close' : 'arrow_back'}
       actions={
         <IconButton
           icon="more_vert"
-          label="Opțiuni"
+          label={say('Options', 'Opțiuni')}
           onClick={() =>
             openMenu(workout.name, [
-              { icon: 'play_arrow', label: 'Fă-l din nou', run: () => beginWorkout(workout) },
-              { icon: 'edit', label: 'Schimbă', run: () => openWorkoutEditor(id) },
+              {
+                icon: 'play_arrow',
+                label: say('Do it again', 'Fă-l din nou'),
+                run: () => beginWorkout(workout),
+              },
+              { icon: 'edit', label: say('Edit', 'Schimbă'), run: () => openWorkoutEditor(id) },
               {
                 icon: 'content_copy',
-                label: 'Salvează ca șablon',
+                label: say('Save as template', 'Salvează ca șablon'),
                 run: () => saveAsTemplate(workout),
               },
               {
                 icon: 'delete',
-                label: 'Șterge',
+                label: say('Delete', 'Șterge'),
                 bad: true,
                 run: async () => {
                   if (await removeWorkout(workout)) close();
@@ -107,15 +118,15 @@ function WorkoutDetail({ id, close, fresh }: { id: string; close: () => void; fr
       </p>
       <dl className="facts">
         <div>
-          <dt>Durată</dt>
+          <dt>{say('Duration', 'Durată')}</dt>
           <dd>{formatDuration((workout.end - workout.start) / 1000)}</dd>
         </div>
         <div>
-          <dt>Volum</dt>
+          <dt>{say('Volume', 'Volum')}</dt>
           <dd>{volumeText(workout, units)}</dd>
         </div>
         <div>
-          <dt>Recorduri</dt>
+          <dt>{say('Records', 'Recorduri')}</dt>
           <dd>{broken || '–'}</dd>
         </div>
       </dl>
@@ -179,13 +190,13 @@ function EditWorkout({ id, close }: { id: string; close: () => void }) {
   const minutes = Math.round((workout.end - workout.start) / 60_000);
   return (
     <Screen
-      title="Schimbă antrenamentul"
+      title={say('Edit workout', 'Schimbă antrenamentul')}
       back={close}
       large={false}
       className="workout"
       actions={
         <button type="button" className="text-button" onClick={close}>
-          Gata
+          {say('Done', 'Gata')}
         </button>
       }
     >
@@ -197,8 +208,8 @@ function EditWorkout({ id, close }: { id: string; close: () => void }) {
             openSheet((shut) => (
               <NoteSheet
                 close={shut}
-                title="Numele antrenamentului"
-                label="Nume"
+                title={say('Workout name', 'Numele antrenamentului')}
+                label={say('Name', 'Nume')}
                 lines={false}
                 value={workout.name}
                 save={(name) => name.trim() && save({ name: name.trim().slice(0, 80) })}
@@ -212,7 +223,7 @@ function EditWorkout({ id, close }: { id: string; close: () => void }) {
       </div>
       <div className="fields">
         <label className="field">
-          <span>A început</span>
+          <span>{say('Started', 'A început')}</span>
           <span className="input">
             <input
               type="datetime-local"
@@ -226,7 +237,7 @@ function EditWorkout({ id, close }: { id: string; close: () => void }) {
           </span>
         </label>
         <NumberField
-          label="Durată"
+          label={say('Duration', 'Durată')}
           unit="min"
           whole
           value={minutes}
@@ -251,7 +262,8 @@ function EditWorkout({ id, close }: { id: string; close: () => void }) {
         }}
       />
       <p className="note small">
-        {count(workout.items.length, 'exercițiu', 'exerciții')}. Se salvează singur.
+        {count(workout.items.length, say('exercise', 'exercițiu'), say('exercises', 'exerciții'))}.{' '}
+        {say('Saved automatically.', 'Se salvează singur.')}
       </p>
     </Screen>
   );

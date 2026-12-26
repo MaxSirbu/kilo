@@ -72,7 +72,7 @@ describe('a workout', () => {
     expect(active.get()!.rest?.until).toBe(125_000);
     moveRest(-15, 5000);
     expect(active.get()!.rest?.until).toBe(110_000);
-    expect(nextSet(active.get()!)).toBe('Bench Press (Barbell), seria 2');
+    expect(nextSet(active.get()!)).toBe('Bench Press (Barbell), set 2');
 
     // The app is closed and opened again.
     await active.set(active.get());
@@ -174,16 +174,16 @@ describe('the backup', () => {
     expect(settings.get().weeklyGoal).toBe(5);
   });
   test('a wrong file is refused', () => {
-    expect(() => readBackup('hello')).toThrow(/copie Kilo/);
-    expect(() => readBackup('{"app":"other","data":{}}')).toThrow(/copie Kilo/);
-    expect(() => readBackup('null')).toThrow(/copie Kilo/);
-    expect(() => readBackup('{"app":"kilo","version":99,"data":{}}')).toThrow(/mai nouă/);
+    expect(() => readBackup('hello')).toThrow(/Kilo backup/);
+    expect(() => readBackup('{"app":"other","data":{}}')).toThrow(/Kilo backup/);
+    expect(() => readBackup('null')).toThrow(/Kilo backup/);
+    expect(() => readBackup('{"app":"kilo","version":99,"data":{}}')).toThrow(/newer version/);
     const broken = { id: 'a', name: 'Push', start: 1, end: 2, items: [{ id: 'b' }] };
     expect(() =>
       readBackup(JSON.stringify({ app: 'kilo', version: 1, data: { workouts: [broken] } })),
-    ).toThrow(/incompletă/);
+    ).toThrow(/incomplete/);
     expect(() => readBackup('{"app":"kilo","version":1,"data":{"workouts":[{}]}}')).toThrow(
-      /incompletă/,
+      /incomplete/,
     );
   });
   test('the table has a row for each set', () => {
@@ -223,7 +223,7 @@ describe('products', () => {
       barcode: '594',
       unit: 'ml',
       per100: { kcal: 67, protein: 2.9, carbs: 11.7, fat: 1 },
-      portions: [{ name: 'porție', grams: 125 }],
+      portions: [{ name: 'serving', grams: 125 }],
       source: 'off',
     });
     expect(toFood({ code: '1', product_name: 'Apă' })).toBeUndefined();

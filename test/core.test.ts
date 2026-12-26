@@ -9,6 +9,7 @@ import {
   readNumber,
   toUnits,
 } from '../src/core/format.ts';
+import { setLanguage } from '../src/core/language.ts';
 import {
   countRecords,
   isFilled,
@@ -25,7 +26,7 @@ import { amountOf, habits, recipePortion, slotAt, sum } from '../src/core/nutrit
 import { search } from '../src/core/search.ts';
 import type { DiaryEntry, Food, Profile, SetEntry, SetKind, Workout } from '../src/core/types.ts';
 import { CATALOG, wordsOf } from '../src/data/exercises.ts';
-import { FOODS } from '../src/data/foods.ts';
+import { foodList } from '../src/data/foods.ts';
 
 let next = 0;
 const set = (kg: number, reps: number, kind: SetKind = 'normal', done = true): SetEntry => ({
@@ -84,12 +85,15 @@ describe('numbers', () => {
     expect(toUnits(fromUnits(47.5, 'lb'), 'lb')).toBe(47.5);
   });
   test('Romanian counting', () => {
+    setLanguage('ro');
     expect(count(1, 'serie', 'serii')).toBe('1 serie');
     expect(count(0, 'serie', 'serii')).toBe('0 serii');
     expect(count(19, 'serie', 'serii')).toBe('19 serii');
     expect(count(20, 'serie', 'serii')).toBe('20 de serii');
     expect(count(101, 'serie', 'serii')).toBe('101 serii');
     expect(count(120, 'serie', 'serii')).toBe('120 de serii');
+    setLanguage('en');
+    expect(count(20, 'set', 'sets')).toBe('20 sets');
   });
 });
 
@@ -113,7 +117,7 @@ describe('lifting', () => {
     expect(previousSet(last, now, 2)?.kg).toBe(80);
     expect(previousSet(last, now, 3)?.kg).toBe(82.5);
     expect(previousSet(last, now, 4)).toBeUndefined();
-    expect(now.map((_, at) => setMark(now, at))).toEqual(['Î', 'Î', '1', 'D', '3']);
+    expect(now.map((_, at) => setMark(now, at))).toEqual(['W', 'W', '1', 'D', '3']);
   });
   test('last time looks only at earlier workouts', () => {
     const history = [workout('a', 1, 'x', [set(1, 1)]), workout('b', 5, 'x', [set(2, 1)])];
@@ -212,7 +216,7 @@ describe('energy', () => {
 });
 
 describe('food', () => {
-  const food = FOODS.find((entry) => entry.name === 'Banană') as Food;
+  const food = foodList().find((entry) => entry.name === 'Banana') as Food;
   test('amounts', () => {
     expect(amountOf(food, 120)).toEqual({ kcal: 107, protein: 1.3, carbs: 27.4, fat: 0.4 });
     expect(sum([amountOf(food, 100), amountOf(food, 100)]).kcal).toBe(178);
@@ -261,8 +265,8 @@ describe('food', () => {
     expect(list.map((item) => item.id)).toEqual(['2', '3']);
   });
   test('the list of foods makes sense', () => {
-    expect(new Set(FOODS.map((entry) => entry.id)).size).toBe(FOODS.length);
-    for (const entry of FOODS) {
+    expect(new Set(foodList().map((entry) => entry.id)).size).toBe(foodList().length);
+    for (const entry of foodList()) {
       const { kcal, protein, carbs, fat } = entry.per100;
       expect([kcal, protein, carbs, fat].every(Number.isFinite), entry.name).toBe(true);
       expect(protein + carbs + fat, entry.name).toBeLessThanOrEqual(101);
@@ -296,6 +300,8 @@ describe('exercises', () => {
     expect(find('bench press')[0]).toMatch(/^Bench Press/);
     expect(find('genuflexiuni bara')).toContain('Squat (Barbell)');
     expect(find('flotari')).toContain('Push Up');
+    expect(find('chest dumbbell')).toContain('Chest Fly (Dumbbell)');
+    expect(find('abs')).toContain('Crunch');
     expect(find('piept gantere')).toContain('Chest Fly (Dumbbell)');
     expect(find('qqq')).toEqual([]);
   });

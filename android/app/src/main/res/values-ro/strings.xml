@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rest_running">Pauză</string>
+    <string name="rest_over">Pauza s-a terminat</string>
+    <string name="channel_running">Numărătoarea pauzei</string>
+    <string name="channel_over">Sfârșitul pauzei</string>
+    <string name="channel_over_silent">Sfârșitul pauzei, fără sunet</string>
+</resources>

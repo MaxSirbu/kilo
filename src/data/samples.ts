@@ -1,13 +1,14 @@
 import { newItem } from '../core/editing.ts';
 import { newId } from '../core/id.ts';
+import { say } from '../core/language.ts';
 import type { Template } from '../core/types.ts';
 import { templates } from './store.ts';
 
 /** Plans to begin with. The weights stay empty: they are filled in at the first workout. */
-const SAMPLES: [
+const samples = (): [
   name: string,
   exercises: [id: string, sets: number, reps: number, rest: number][],
-][] = [
+][] => [
   [
     'Push',
     [
@@ -29,7 +30,7 @@ const SAMPLES: [
     ],
   ],
   [
-    'Picioare',
+    say('Legs', 'Picioare'),
     [
       ['squat-barbell', 3, 6, 180],
       ['romanian-deadlift-barbell', 3, 8, 150],
@@ -39,7 +40,7 @@ const SAMPLES: [
     ],
   ],
   [
-    'Tot corpul',
+    say('Full body', 'Tot corpul'),
     [
       ['squat-barbell', 3, 8, 150],
       ['bench-press-barbell', 3, 8, 150],
@@ -52,10 +53,10 @@ const SAMPLES: [
 
 export function addSamples() {
   const first = Math.max(0, ...templates.get().map((template) => template.order)) + 1;
-  const list: Template[] = SAMPLES.map(([name, exercises], at) => ({
+  const list: Template[] = samples().map(([name, exercises], at) => ({
     id: newId(),
     name,
-    folder: 'Exemple',
+    folder: say('Examples', 'Exemple'),
     order: first + at,
     items: exercises.map(([id, sets, amount, rest]) => {
       const item = newItem(id, [], rest);

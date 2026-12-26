@@ -1,3 +1,4 @@
+import { say } from '../core/language.ts';
 import { active, createStore } from '../data/store.ts';
 import { isPhone } from '../native/phone.ts';
 import { Updater } from '../native/updater.ts';
@@ -9,7 +10,11 @@ import { ask, toast } from '../ui/layers.tsx';
  */
 
 const CHECK_EVERY = 60 * 60_000;
-const FAILED = 'Versiunea nouă nu s-a putut instala. Verifică internetul și încearcă din nou.';
+const failed = () =>
+  say(
+    'The new version could not be installed. Check your internet connection and try again.',
+    'Versiunea nouă nu s-a putut instala. Verifică internetul și încearcă din nou.',
+  );
 
 /** The version that can be installed. */
 export const newVersion = createStore<string | null>(null);
@@ -25,7 +30,10 @@ function offer() {
   if (!version || version === offered || active.get() || document.visibilityState !== 'visible')
     return;
   offered = version;
-  toast(`A apărut Kilo ${version}.`, { label: 'Instalează', run: installUpdate });
+  toast(say(`Kilo ${version} is available.`, `A apărut Kilo ${version}.`), {
+    label: say('Install', 'Instalează'),
+    run: installUpdate,
+  });
 }
 
 export async function lookForUpdate(): Promise<string | null> {
@@ -52,7 +60,7 @@ export function followUpdates() {
   Updater.addListener('refused', () => installing.set(false));
   Updater.addListener('failed', () => {
     installing.set(false);
-    toast(FAILED);
+    toast(failed());
   });
   const look = () => {
     if (document.visibilityState !== 'visible') return;
@@ -66,24 +74,38 @@ export function followUpdates() {
 
 export async function installUpdate() {
   if (installing.get()) return;
-  if (active.get()) return toast('Termină întâi antrenamentul: instalarea închide aplicația.');
+  if (active.get())
+    return toast(
+      say(
+        'Finish your workout first: installing closes the app.',
+        'Termină întâi antrenamentul: instalarea închide aplicația.',
+      ),
+    );
   try {
     if (!allowed) {
       const yes = await ask({
-        title: 'Permite actualizările',
-        text: 'Android cere o singură dată voie pentru asta. Pornește „Permite din această sursă”, apoi revino în Kilo. De acum înainte se actualizează singură.',
-        yes: 'Deschide setările',
+        title: say('Allow updates', 'Permite actualizările'),
+        text: say(
+          'Android asks for this permission only once. Turn on “Allow from this source”, then come back to Kilo. From then on it updates itself.',
+          'Android cere o singură dată voie pentru asta. Pornește „Permite din această sursă”, apoi revino în Kilo. De acum înainte se actualizează singură.',
+        ),
+        yes: say('Open settings', 'Deschide setările'),
       });
       if (!yes) return;
       ({ allowed } = await Updater.allow());
       if (!allowed) return;
     }
     installing.set(true);
-    toast('Se descarcă. Aplicația se închide când e gata, apoi o deschizi din nou.');
+    toast(
+      say(
+        'Downloading. The app closes when it is ready, then you open it again.',
+        'Se descarcă. Aplicația se închide când e gata, apoi o deschizi din nou.',
+      ),
+    );
     const { started } = await Updater.install();
     if (!started) installing.set(false);
   } catch {
     installing.set(false);
-    toast(FAILED);
+    toast(failed());
   }
 }

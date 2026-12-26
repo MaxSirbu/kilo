@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { addMonths, dayOf, monthGrid, monthOf } from '../core/dates.ts';
 import { count, formatDay, formatDuration, formatMonth } from '../core/format.ts';
+import { say } from '../core/language.ts';
 import { measure } from '../core/lifting.ts';
 import type { SetEntry, Workout, WorkoutItem } from '../core/types.ts';
 import { exerciseOf, trackingOf } from '../data/library.ts';
@@ -18,7 +19,7 @@ import {
 } from './WorkoutDetail.tsx';
 import { beginWorkout } from './WorkoutPage.tsx';
 
-const LETTERS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+const letters = () => [...say('MTWTFSS', 'LMMJVSD')];
 
 function bestSet(item: WorkoutItem): SetEntry | undefined {
   const tracking = trackingOf(item.exerciseId);
@@ -60,14 +61,14 @@ function WorkoutCard({ workout }: { workout: Workout }) {
           {records > 0 && (
             <span>
               <Icon name="trophy" size={18} />
-              {count(records, 'record', 'recorduri')}
+              {count(records, 'record', say('records', 'recorduri'))}
             </span>
           )}
         </span>
         <span className="past-table">
           <span className="past-head">
-            <span>Exercițiu</span>
-            <span>Cea mai bună serie</span>
+            <span>{say('Exercise', 'Exercițiu')}</span>
+            <span>{say('Best set', 'Cea mai bună serie')}</span>
           </span>
           {workout.items.map((item) => {
             const best = bestSet(item);
@@ -84,16 +85,25 @@ function WorkoutCard({ workout }: { workout: Workout }) {
       </button>
       <IconButton
         icon="more_vert"
-        label={`Opțiuni pentru ${workout.name}`}
+        label={say(`Options for ${workout.name}`, `Opțiuni pentru ${workout.name}`)}
         onClick={() =>
           openMenu(workout.name, [
-            { icon: 'play_arrow', label: 'Fă-l din nou', run: () => beginWorkout(workout) },
+            {
+              icon: 'play_arrow',
+              label: say('Do it again', 'Fă-l din nou'),
+              run: () => beginWorkout(workout),
+            },
             {
               icon: 'content_copy',
-              label: 'Salvează ca șablon',
+              label: say('Save as template', 'Salvează ca șablon'),
               run: () => saveAsTemplate(workout),
             },
-            { icon: 'delete', label: 'Șterge', bad: true, run: () => removeWorkout(workout) },
+            {
+              icon: 'delete',
+              label: say('Delete', 'Șterge'),
+              bad: true,
+              run: () => removeWorkout(workout),
+            },
           ])
         }
       />
@@ -117,24 +127,24 @@ export function HistoryScreen() {
   const visible = chosen.slice(0, shown);
 
   return (
-    <Screen title="Istoric">
+    <Screen title={say('History', 'Istoric')}>
       <section className="calendar" aria-label="Calendar">
         <header>
           <IconButton
             icon="chevron_left"
-            label="Luna dinainte"
+            label={say('Previous month', 'Luna dinainte')}
             onClick={() => setMonth(addMonths(month, -1))}
           />
           <b>{formatMonth(month)}</b>
           <IconButton
             icon="chevron_right"
-            label="Luna următoare"
+            label={say('Next month', 'Luna următoare')}
             disabled={month >= monthOf(now)}
             onClick={() => setMonth(addMonths(month, 1))}
           />
         </header>
         <div className="days" aria-hidden="true">
-          {LETTERS.map((letter, at) => (
+          {letters().map((letter, at) => (
             <span key={at}>{letter}</span>
           ))}
         </div>
@@ -149,7 +159,7 @@ export function HistoryScreen() {
                 disabled={!days.has(cell)}
                 className={`${days.has(cell) ? 'trained' : ''}${cell === now ? ' now' : ''}`}
                 aria-pressed={cell === day}
-                aria-label={`${formatDay(cell)}${days.has(cell) ? ', antrenament' : ''}`}
+                aria-label={`${formatDay(cell)}${days.has(cell) ? say(', workout', ', antrenament') : ''}`}
                 onClick={() => setDay(cell === day ? undefined : cell)}
               >
                 {Number(cell.slice(8))}
@@ -162,17 +172,20 @@ export function HistoryScreen() {
         <h2 className="heading">
           {formatDay(day)}
           <button type="button" className="text-button small" onClick={() => setDay(undefined)}>
-            Arată toate
+            {say('Show all', 'Arată toate')}
           </button>
         </h2>
       )}
       {list.length === 0 && (
         <Empty
-          title="Niciun antrenament"
-          text="Aici apar antrenamentele terminate, cu seriile și recordurile lor."
+          title={say('No workouts', 'Niciun antrenament')}
+          text={say(
+            'Finished workouts appear here, with their sets and records.',
+            'Aici apar antrenamentele terminate, cu seriile și recordurile lor.',
+          )}
         >
           <button type="button" className="button quiet" onClick={() => beginWorkout()}>
-            Începe primul
+            {say('Start your first', 'Începe primul')}
           </button>
         </Empty>
       )}
@@ -188,8 +201,8 @@ export function HistoryScreen() {
                 <span className="soft small">
                   {count(
                     list.filter((one) => monthOf(dayOf(one.start)) === own).length,
-                    'antrenament',
-                    'antrenamente',
+                    say('workout', 'antrenament'),
+                    say('workouts', 'antrenamente'),
                   )}
                 </span>
               </h2>
@@ -205,7 +218,7 @@ export function HistoryScreen() {
             className="button plain wide"
             onClick={() => setShown(shown + PAGE)}
           >
-            Arată mai multe
+            {say('Show more', 'Arată mai multe')}
           </button>
         </div>
       )}

@@ -1,5 +1,6 @@
 import { memo, type PointerEvent, useRef, useState } from 'react';
 import { formatClock, formatNumber, toUnits, type Units } from '../core/format.ts';
+import { say, texts } from '../core/language.ts';
 import { setMark } from '../core/lifting.ts';
 import type { SetEntry, Tracking, WorkoutItem } from '../core/types.ts';
 import { suggestion } from '../data/session.ts';
@@ -18,19 +19,19 @@ export const COLUMNS: Record<Tracking, readonly Field[]> = {
 };
 
 const heading = (field: Field, tracking: Tracking, units: Units) => {
-  if (field === 'reps') return 'Rep.';
-  if (field === 'sec') return 'Timp';
+  if (field === 'reps') return say('Reps', 'Rep.');
+  if (field === 'sec') return say('Time', 'Timp');
   if (field === 'km') return 'Km';
   const sign = tracking === 'weighted' ? '+' : tracking === 'assisted' ? '−' : '';
   return `${sign}${units}`;
 };
 
-const FIELD_NAMES: Record<Field, string> = {
-  kg: 'greutate',
-  reps: 'repetări',
-  sec: 'timp',
-  km: 'distanță',
-};
+const FIELD_NAMES: Record<Field, string> = texts({
+  kg: ['weight', 'greutate'],
+  reps: ['reps', 'repetări'],
+  sec: ['time', 'timp'],
+  km: ['distance', 'distanță'],
+});
 
 export function show(field: Field, value: number | undefined, units: Units): string {
   if (value === undefined) return '';
@@ -127,7 +128,7 @@ function Row({ at, set, ...props }: Props & { at: number; set: SetEntry }) {
     >
       {swipe.x < 0 && (
         <span className="set-gone" aria-hidden="true">
-          Șterge
+          {say('Delete', 'Șterge')}
         </span>
       )}
       <div
@@ -138,7 +139,10 @@ function Row({ at, set, ...props }: Props & { at: number; set: SetEntry }) {
         <button
           type="button"
           className={`set-mark ${set.kind}`}
-          aria-label={`Seria ${at + 1}, ${KINDS[set.kind]}. Schimbă`}
+          aria-label={say(
+            `Set ${at + 1}, ${KINDS[set.kind]}. Edit`,
+            `Seria ${at + 1}, ${KINDS[set.kind]}. Schimbă`,
+          )}
           onClick={() => props.onSet(set.id)}
         >
           {mark}
@@ -163,7 +167,7 @@ function Row({ at, set, ...props }: Props & { at: number; set: SetEntry }) {
               key={field}
               type="button"
               className={`set-value${here ? ' here' : ''}${value ? '' : ' guess'}`}
-              aria-label={`Seria ${at + 1}, ${FIELD_NAMES[field]}: ${value || 'necompletat'}`}
+              aria-label={`${say('Set', 'Seria')} ${at + 1}, ${FIELD_NAMES[field]}: ${value || say('empty', 'necompletat')}`}
               onClick={() => props.onFocus(set.id, field)}
             >
               {value || (erased ? '' : show(field, guess[field], units) || '–')}
@@ -175,7 +179,7 @@ function Row({ at, set, ...props }: Props & { at: number; set: SetEntry }) {
             type="button"
             role="checkbox"
             aria-checked={Boolean(set.done)}
-            aria-label={`Seria ${at + 1} făcută`}
+            aria-label={say(`Set ${at + 1} done`, `Seria ${at + 1} făcută`)}
             className="set-tick"
             onClick={() => props.onTick(set.id)}
           >
@@ -195,8 +199,8 @@ export const SetTable = memo(function SetTable(props: Props) {
   return (
     <>
       <div className="set-row set-head" data-fields={fields.length} data-live={live}>
-        <span>Serie</span>
-        <span>Data trecută</span>
+        <span>{say('Set', 'Serie')}</span>
+        <span>{say('Previous', 'Data trecută')}</span>
         {fields.map((field) => (
           <span key={field}>{heading(field, tracking, units)}</span>
         ))}
