@@ -120,7 +120,11 @@ export async function fillDemo(now = Date.now()) {
   };
   recipes.put(shake);
 
-  const MEALS: Record<MealSlot, [hour: number, meals: [name: string, grams: number][][]]> = {
+  type Meal = Exclude<MealSlot, 'day'>;
+  const MEALS: Record<
+    Exclude<MealSlot, 'day'>,
+    [hour: number, meals: [name: string, grams: number][][]]
+  > = {
     breakfast: [
       8,
       [
@@ -195,10 +199,7 @@ export async function fillDemo(now = Date.now()) {
   for (let back = 40; back >= 0; back--) {
     const day = addDays(today, -back);
     if (back > 0 && random() < 0.05) continue;
-    for (const [slot, [hour, meals]] of Object.entries(MEALS) as [
-      MealSlot,
-      (typeof MEALS)[MealSlot],
-    ][]) {
+    for (const [slot, [hour, meals]] of Object.entries(MEALS) as [Meal, (typeof MEALS)[Meal]][]) {
       // The day of the pictures is not over yet.
       if (back === 0 && (slot === 'dinner' || slot === 'snack')) continue;
       const at = dateOf(day).getTime() + (hour - 12) * 3_600_000;
@@ -250,7 +251,7 @@ export async function fillDemo(now = Date.now()) {
   await changeSettings({
     welcomed: true,
     profile: { formula: 'average', birthYear: 1994, height: 178, activity: 'medium', goal: 'lose' },
-    target: { kcal: 2150, protein: 155, carbs: 232, fat: 67 },
+    target: { kcal: 2150, protein: 155, carbs: 232, fat: 67, fiber: 30 },
     targetByHand: false,
   });
 }

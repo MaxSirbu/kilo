@@ -111,6 +111,8 @@ export interface Nutrients {
   protein: number;
   carbs: number;
   fat: number;
+  /** Missing when it is not known, as for many packaged products. */
+  fiber?: number;
 }
 
 export interface Portion {
@@ -131,7 +133,8 @@ export interface Food {
   words?: string;
 }
 
-export type MealSlot = 'breakfast' | 'lunch' | 'dinner' | 'snack';
+/** "day" is for numbers written on the day itself, in no meal. */
+export type MealSlot = 'breakfast' | 'lunch' | 'dinner' | 'snack' | 'day';
 
 /** The values are copied here, so a later change of the food leaves past days as they were. */
 export interface DiaryEntry extends Nutrients {

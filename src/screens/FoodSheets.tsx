@@ -1,16 +1,15 @@
 import { useState } from 'react';
-import { energyOf } from '../core/energy.ts';
 import { count, formatNumber, formatShort, formatWhole } from '../core/format.ts';
 import { newId } from '../core/id.ts';
 import { say } from '../core/language.ts';
-import { amountOf, NOTHING, recipePortion } from '../core/nutrition.ts';
+import { amountOf, filled, recipePortion } from '../core/nutrition.ts';
 import type { DiaryEntry, Food, MealSlot, Nutrients, Recipe } from '../core/types.ts';
 import { eat, eatNumbers, eatRecipe, entryName, foodOf, type Place } from '../data/meals.ts';
 import { diary, foods, recipes } from '../data/store.ts';
 import { IconButton } from '../ui/Icon.tsx';
 import { ask, openSheet, Sheet, toast } from '../ui/layers.tsx';
 import { NumberField, TextField } from '../ui/parts.tsx';
-import { SLOT_ORDER, SLOTS } from './labels.ts';
+import { macrosText, NUTRIENTS, SLOT_ORDER, SLOTS } from './labels.ts';
 
 type Close = () => void;
 
@@ -21,7 +20,7 @@ export const amountText = (entry: DiaryEntry): string => {
       ? say('1 serving', '1 porție')
       : `${formatNumber(entry.portions)} ${say('servings', 'porții')}`;
   }
-  return say('typed in', 'scris de mână');
+  return macrosText(entry) || say('typed in', 'scris de mână');
 };
 
 export function Values({ value }: { value: Nutrients }) {
@@ -31,18 +30,12 @@ export function Values({ value }: { value: Nutrients }) {
         <dt>{say('Calories', 'Calorii')}</dt>
         <dd>{formatWhole(value.kcal)}</dd>
       </div>
-      <div>
-        <dt>{say('Protein', 'Proteine')}</dt>
-        <dd>{formatShort(value.protein)} g</dd>
-      </div>
-      <div>
-        <dt>{say('Carbs', 'Carbohidrați')}</dt>
-        <dd>{formatShort(value.carbs)} g</dd>
-      </div>
-      <div>
-        <dt>{say('Fat', 'Grăsimi')}</dt>
-        <dd>{formatShort(value.fat)} g</dd>
-      </div>
+      {NUTRIENTS().map(([key, label]) => (
+        <div key={key}>
+          <dt>{label}</dt>
+          <dd>{value[key] === undefined ? '–' : `${formatShort(value[key])} g`}</dd>
+        </div>
+      ))}
     </dl>
   );
 }
@@ -261,19 +254,39 @@ function PortionSheet({
   );
 }
 
+/** A field for each nutrient. */
+export function NutrientFields({
+  value,
+  onChange,
+  whole,
+}: {
+  value: Partial<Nutrients>;
+  onChange: (value: Partial<Nutrients>) => void;
+  whole?: boolean;
+}) {
+  return (
+    <div className="fields">
+      {NUTRIENTS().map(([key, label]) => (
+        <NumberField
+          key={key}
+          label={label}
+          unit="g"
+          whole={whole}
+          value={value[key]}
+          onChange={(next) => onChange({ ...value, [key]: next })}
+        />
+      ))}
+    </div>
+  );
+}
+
 const countedText = (kcal: number) =>
   say(
     `The macros add up to ${formatWhole(kcal)} kcal.`,
     `Din macronutrienți ies ${formatWhole(kcal)} kcal.`,
   );
 
-const NUMBERS = () =>
-  [
-    ['protein', say('Protein', 'Proteine')],
-    ['carbs', say('Carbs', 'Carbohidrați')],
-    ['fat', say('Fat', 'Grăsimi')],
-  ] as const;
-
+/** Only numbers, for one meal or for the whole day. Any of them can stay empty. */
 function NumbersSheet({
   place,
   entry,
@@ -286,54 +299,50 @@ function NumbersSheet({
   close: Close;
 }) {
   const [name, setName] = useState(entry?.name ?? '');
-  const [kcal, setKcal] = useState(entry?.kcal);
-  const [rest, setRest] = useState<Partial<Nutrients>>(entry ?? {});
-  const [slot, setSlot] = useState(entry?.slot ?? place?.slot);
-  const macros = { protein: rest.protein ?? 0, carbs: rest.carbs ?? 0, fat: rest.fat ?? 0 };
-  const counted = Math.round(energyOf(macros));
+  const [typed, setTyped] = useState<Partial<Nutrients>>(entry ?? {});
+  const [slot, setSlot] = useState<MealSlot>(entry?.slot ?? place?.slot ?? 'day');
+  const values = filled(typed);
+  const counted = typed.kcal === undefined && values.kcal > 0;
+  const something = values.kcal > 0 || NUTRIENTS().some(([key]) => values[key]);
   return (
     <Sheet
-      title={entry ? say('Edit values', 'Schimbă valorile') : say('Quick calories', 'Doar calorii')}
+      title={entry ? say('Edit values', 'Schimbă valorile') : say('Quick add', 'Adăugare rapidă')}
       close={close}
     >
       <NumberField
         label={say('Calories', 'Calorii')}
         unit="kcal"
-        value={kcal}
-        onChange={setKcal}
+        value={typed.kcal}
+        onChange={(kcal) => setTyped({ ...typed, kcal })}
+        placeholder={counted ? formatWhole(values.kcal) : undefined}
         focus={!entry}
         whole
       />
+      <NutrientFields value={typed} onChange={setTyped} />
+      {counted && (
+        <p className="note small">
+          {say(
+            `Counted from the rest: ${formatWhole(values.kcal)} kcal.`,
+            `Socotite din rest: ${formatWhole(values.kcal)} kcal.`,
+          )}
+        </p>
+      )}
       <TextField
-        label={say('Name', 'Nume')}
+        label={say('Name, if you like', 'Nume, dacă vrei')}
         value={name}
         onChange={setName}
         placeholder={say('For example, cake', 'De exemplu, prăjitură')}
       />
-      <div className="fields three">
-        {NUMBERS().map(([key, label]) => (
-          <NumberField
-            key={key}
-            label={label}
-            unit="g"
-            value={rest[key]}
-            onChange={(value) => setRest({ ...rest, [key]: value })}
-          />
-        ))}
-      </div>
-      {!kcal && counted > 0 && <p className="note small">{countedText(counted)}</p>}
-      {slot && <SlotChips value={slot} onChange={setSlot} />}
+      <SlotChips value={slot} onChange={(next) => setSlot(next === slot ? 'day' : next)} />
       <div className="sheet-foot">
         {entry && <RemoveEntry entry={entry} close={close} />}
         <button
           type="button"
           className="button"
-          disabled={!(kcal || counted)}
+          disabled={!something}
           onClick={() => {
-            const values = { kcal: kcal || counted, ...macros };
-            const title = name.trim() || say('Calories', 'Calorii');
-            if (entry) diary.put({ ...entry, ...(slot && { slot }), name: title, ...values });
-            else if (place && slot) done?.(eatNumbers(title, values, { ...place, slot }));
+            if (entry) diary.put({ ...entry, slot, name: name.trim(), ...values });
+            else if (place) done?.(eatNumbers(name.trim(), values, { ...place, slot }));
             close();
           }}
         >
@@ -386,10 +395,10 @@ function FoodForm({
   const [values, setValues] = useState<Partial<Nutrients>>(old?.per100 ?? {});
   const [portionName, setPortionName] = useState(old?.portions[0]?.name ?? '');
   const [portionGrams, setPortionGrams] = useState(old?.portions[0]?.grams);
-  const macros = { protein: values.protein ?? 0, carbs: values.carbs ?? 0, fat: values.fat ?? 0 };
-  const grams = macros.protein + macros.carbs + macros.fat;
-  const counted = Math.round(energyOf(macros));
-  // Fibre and alcohol explain small differences; a big one is most likely a typing mistake.
+  const parts = filled({ ...values, kcal: undefined });
+  const grams = Math.max(parts.protein + parts.carbs + parts.fat, parts.fiber ?? 0);
+  const counted = parts.kcal;
+  // Alcohol and other ways of counting fiber explain small differences; a big one is most likely a typing mistake.
   const odd =
     values.kcal !== undefined &&
     counted > 0 &&
@@ -407,7 +416,7 @@ function FoodForm({
       ...(brand.trim() && { brand: brand.trim() }),
       ...(code && { barcode: code }),
       unit,
-      per100: { ...NOTHING, kcal: values.kcal ?? counted, ...macros },
+      per100: filled(values),
       portions: [...portion, ...(old?.portions.slice(1) ?? [])],
       source: 'own',
     };
@@ -455,23 +464,13 @@ function FoodForm({
         ))}
       </div>
       <h3 className="heading">{say(`Values per 100 ${unit}`, `Valori la 100 ${unit}`)}</h3>
-      <div className="fields">
-        <NumberField
-          label={say('Calories', 'Calorii')}
-          unit="kcal"
-          value={values.kcal}
-          onChange={(kcal) => setValues({ ...values, kcal })}
-        />
-        {NUMBERS().map(([key, label]) => (
-          <NumberField
-            key={key}
-            label={label}
-            unit="g"
-            value={values[key]}
-            onChange={(value) => setValues({ ...values, [key]: value })}
-          />
-        ))}
-      </div>
+      <NumberField
+        label={say('Calories', 'Calorii')}
+        unit="kcal"
+        value={values.kcal}
+        onChange={(kcal) => setValues({ ...values, kcal })}
+      />
+      <NutrientFields value={values} onChange={setValues} />
       {grams > 100.5 && (
         <p className="problem">
           {say(

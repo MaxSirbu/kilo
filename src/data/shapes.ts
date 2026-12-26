@@ -26,7 +26,13 @@ const shape =
     value !== null &&
     Object.entries(fields).every(([name, check]) => check((value as Row)[name]));
 
-const nutrients = { kcal: number, protein: number, carbs: number, fat: number };
+const nutrients = {
+  kcal: number,
+  protein: number,
+  carbs: number,
+  fat: number,
+  fiber: maybe(number),
+};
 const set = shape({
   id: text,
   kind: text,

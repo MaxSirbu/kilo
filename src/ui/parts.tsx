@@ -152,6 +152,7 @@ export function NumberField({
   unit,
   focus,
   whole,
+  placeholder,
 }: {
   label: string;
   value: number | undefined;
@@ -159,6 +160,7 @@ export function NumberField({
   unit?: string;
   focus?: boolean;
   whole?: boolean;
+  placeholder?: string;
 }) {
   const id = useId();
   const [text, setText] = useState(() => written(value));
@@ -180,6 +182,7 @@ export function NumberField({
           autoFocus={focus}
           data-focus={focus || undefined}
           value={text}
+          placeholder={placeholder}
           onFocus={(event) => event.target.select()}
           onKeyDown={(event) => event.key === 'Enter' && event.currentTarget.blur()}
           onChange={(event) => {

@@ -17,8 +17,8 @@ import { Icon, IconButton } from '../ui/Icon.tsx';
 import { openMenu, openSheet, toast } from '../ui/layers.tsx';
 import { Screen, today } from '../ui/parts.tsx';
 import { openFood } from './FoodPage.tsx';
-import { amountText, openEntry } from './FoodSheets.tsx';
-import { SLOT_ORDER, SLOTS } from './labels.ts';
+import { amountText, openEntry, openNumbers } from './FoodSheets.tsx';
+import { macrosText, NUTRIENTS, SLOT_ORDER, SLOTS } from './labels.ts';
 import { openMeasure } from './MeasureSheet.tsx';
 import { openWorkoutDetail, volumeText } from './WorkoutDetail.tsx';
 import { beginWorkout, openWorkout } from './WorkoutPage.tsx';
@@ -74,9 +74,9 @@ function Energy({ total, target }: { total: Nutrients; target: Nutrients }) {
     >
       <Ring eaten={total.kcal} target={target.kcal} />
       <div className="macros">
-        <Macro label={say('Protein', 'Proteine')} value={total.protein} target={target.protein} />
-        <Macro label={say('Carbs', 'Carbohidrați')} value={total.carbs} target={target.carbs} />
-        <Macro label={say('Fat', 'Grăsimi')} value={total.fat} target={target.fat} />
+        {NUTRIENTS().map(([key, label]) => (
+          <Macro key={key} label={label} value={total[key] ?? 0} target={target[key] ?? 0} />
+        ))}
       </div>
       <p className="eaten">
         {formatWhole(total.kcal)} {say('of', 'din')} {formatWhole(target.kcal)} kcal
@@ -84,6 +84,16 @@ function Energy({ total, target }: { total: Nutrients; target: Nutrients }) {
     </section>
   );
 }
+
+/** Writes numbers on the day, without a food and without a meal. */
+const quickAdd = (day: string) =>
+  openNumbers({ day, slot: 'day' }, (entry) => {
+    const what = entry.kcal ? `${formatWhole(entry.kcal)} kcal` : macrosText(entry);
+    toast(say(`Added ${what}.`, `Am adăugat ${what}.`), {
+      label: say('Undo', 'Anulează'),
+      run: () => diary.remove(entry.id),
+    });
+  });
 
 function Meal({ day, slot, list }: { day: string; slot: MealSlot; list: DiaryEntry[] }) {
   const place = { day, slot };
@@ -165,20 +175,23 @@ function Meal({ day, slot, list }: { day: string; slot: MealSlot; list: DiaryEnt
           <span>{formatWhole(entry.kcal)}</span>
         </button>
       ))}
-      <div className="meal-foot">
-        <button type="button" className="text-button" onClick={() => openFood(place)}>
-          {say('Add', 'Adaugă')}
-          <span className="unseen">
-            {' '}
-            {say('to', 'la')} {SLOTS[slot]}
-          </span>
-        </button>
-        {list.length === 0 && before && (
-          <button type="button" className="text-button" onClick={copy}>
-            {say('Same as the day before', 'Ca în ziua dinainte')}
+      {/* The button for the whole day is right above. */}
+      {slot !== 'day' && (
+        <div className="meal-foot">
+          <button type="button" className="text-button" onClick={() => openFood(place)}>
+            {say('Add', 'Adaugă')}
+            <span className="unseen">
+              {' '}
+              {say('to', 'la')} {SLOTS[slot]}
+            </span>
           </button>
-        )}
-      </div>
+          {list.length === 0 && before && (
+            <button type="button" className="text-button" onClick={copy}>
+              {say('Same as the day before', 'Ca în ziua dinainte')}
+            </button>
+          )}
+        </div>
+      )}
     </section>
   );
 }
@@ -274,6 +287,7 @@ export function TodayScreen() {
   const day = chosen ?? now;
   const picker = useRef<HTMLInputElement>(null);
   const entries = useMemo(() => list.filter((entry) => entry.day === day), [list, day]);
+  const loose = mealOf(entries, { day, slot: 'day' });
   const go = (next: string) => setChosen(next === now ? undefined : next);
 
   return (
@@ -315,6 +329,13 @@ export function TodayScreen() {
         />
       </button>
       <Energy total={sum(entries)} target={target} />
+      <div className="pad quick-add">
+        <button type="button" className="button quiet wide" onClick={() => quickAdd(day)}>
+          <Icon name="add" />
+          {say('Quick add', 'Adăugare rapidă')}
+        </button>
+      </div>
+      {loose.length > 0 && <Meal day={day} slot="day" list={loose} />}
       <h2 className="heading">{say('Meals', 'Mese')}</h2>
       {SLOT_ORDER.map((slot) => (
         <Meal key={slot} day={day} slot={slot} list={mealOf(entries, { day, slot })} />

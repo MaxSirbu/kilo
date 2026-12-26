@@ -11,6 +11,7 @@ import {
   toUnits,
 } from '../core/format.ts';
 import { say } from '../core/language.ts';
+import { filled } from '../core/nutrition.ts';
 import type { Nutrients, Settings } from '../core/types.ts';
 import { makeBackup, makeCsv, readBackup, restoreBackup } from '../data/backup.ts';
 import { changeSettings, settings, workouts } from '../data/store.ts';
@@ -20,6 +21,7 @@ import { isPhone } from '../native/phone.ts';
 import { Icon, type IconName } from '../ui/Icon.tsx';
 import { ask, openPage, openSheet, Sheet, toast } from '../ui/layers.tsx';
 import { NumberField, Screen, Segments } from '../ui/parts.tsx';
+import { NutrientFields } from './FoodSheets.tsx';
 import { macrosText } from './labels.ts';
 import { useProfileForm } from './ProfileForm.tsx';
 import { installing, installUpdate, lookForUpdate, newVersion } from './updates.ts';
@@ -81,23 +83,12 @@ function ProfilePage({ close }: { close: () => void }) {
   );
 }
 
-const MACROS = () =>
-  [
-    ['protein', say('Protein', 'Proteine')],
-    ['carbs', say('Carbs', 'Carbohidrați')],
-    ['fat', say('Fat', 'Grăsimi')],
-  ] as const;
-
 function TargetSheet({ close }: { close: () => void }) {
   const { target } = settings.use();
   const [value, setValue] = useState<Partial<Nutrients>>(target);
-  const macros = {
-    protein: value.protein ?? 0,
-    carbs: value.carbs ?? 0,
-    fat: value.fat ?? 0,
-  };
-  const counted = Math.round(energyOf(macros));
   const kcal = value.kcal ?? 0;
+  const wanted = filled({ ...value, kcal, fiber: value.fiber ?? 0 });
+  const counted = Math.round(energyOf(wanted));
   return (
     <Sheet title={say('Your daily target', 'Ținta ta pe zi')} close={close}>
       <NumberField
@@ -107,18 +98,7 @@ function TargetSheet({ close }: { close: () => void }) {
         value={value.kcal}
         onChange={(next) => setValue({ ...value, kcal: next })}
       />
-      <div className="fields three">
-        {MACROS().map(([key, label]) => (
-          <NumberField
-            key={key}
-            label={label}
-            unit="g"
-            whole
-            value={value[key]}
-            onChange={(next) => setValue({ ...value, [key]: next })}
-          />
-        ))}
-      </div>
+      <NutrientFields value={value} onChange={setValue} whole />
       {kcal > 0 && Math.abs(counted - kcal) > kcal * 0.05 && (
         <p className="note small">
           {say(
@@ -141,7 +121,7 @@ function TargetSheet({ close }: { close: () => void }) {
           className="button"
           disabled={!kcal || kcal > 10_000}
           onClick={() => {
-            changeSettings({ target: { kcal, ...macros }, targetByHand: true });
+            changeSettings({ target: wanted, targetByHand: true });
             close();
           }}
         >

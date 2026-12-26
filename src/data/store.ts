@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { fiberFor } from '../core/energy.ts';
 import { setLanguage } from '../core/language.ts';
 import type {
   ActiveWorkout,
@@ -13,6 +14,7 @@ import type {
   Workout,
 } from '../core/types.ts';
 import { database, type Table, write } from './db.ts';
+import { listedFood } from './foods.ts';
 
 /** A value that components can follow. */
 export function createStore<T>(initial: T) {
@@ -85,7 +87,7 @@ function single<T>(name: string, initial: T) {
 }
 
 export const DEFAULTS: Settings = {
-  target: { kcal: 2200, protein: 130, carbs: 266, fat: 68 },
+  target: { kcal: 2200, protein: 130, carbs: 266, fat: 68, fiber: 31 },
   targetByHand: false,
   units: 'kg',
   language: 'en',
@@ -123,6 +125,32 @@ export const ALL = {
   measurements,
 };
 
+/** Rows from before fiber was counted get it from the list of foods, where the food is there. */
+function addFiber() {
+  const per100 = (id: string | undefined) => listedFood(id)?.per100.fiber;
+  diary.fill(
+    diary.get().map((entry) => {
+      const fiber = per100(entry.foodId);
+      if (entry.fiber !== undefined || fiber === undefined || !entry.grams) return entry;
+      return { ...entry, fiber: Math.round((fiber * entry.grams) / 10) / 10 };
+    }),
+  );
+  recipes.fill(
+    recipes.get().map((recipe) => ({
+      ...recipe,
+      items: recipe.items.map((item) => {
+        const fiber = item.food.per100.fiber ?? per100(item.food.id);
+        if (fiber === undefined) return item;
+        return { ...item, food: { ...item.food, per100: { ...item.food.per100, fiber } } };
+      }),
+    })),
+  );
+  const now = settings.get();
+  if (now.target.fiber === undefined) {
+    settings.fill({ ...now, target: { ...now.target, fiber: fiberFor(now.target.kcal) } });
+  }
+}
+
 export async function load(): Promise<void> {
   const db = await database();
   await Promise.all([
@@ -130,6 +158,7 @@ export async function load(): Promise<void> {
     db.get('single', 'settings').then((saved) => settings.fill({ ...DEFAULTS, ...saved })),
     db.get('single', 'active').then((saved) => active.fill(saved ?? null)),
   ]);
+  addFiber();
 }
 
 export const changeSettings = (change: Partial<Settings>) =>

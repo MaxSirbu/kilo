@@ -403,7 +403,7 @@ function FoodPage({ place, close }: { place: Place; close: () => void }) {
       className="foods"
       actions={
         <button type="button" className="text-button" onClick={() => openNumbers(place, note)}>
-          {say('Quick calories', 'Doar calorii')}
+          {say('Quick add', 'Rapid')}
         </button>
       }
       head={

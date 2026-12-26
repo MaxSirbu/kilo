@@ -1,8 +1,9 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, test } from 'vitest';
 import { addDays, dayOf } from '../src/core/dates.ts';
-import { recipePortion } from '../src/core/nutrition.ts';
-import type { Food, Profile } from '../src/core/types.ts';
+import { recipePortion, sum } from '../src/core/nutrition.ts';
+import type { Food, Profile, Recipe } from '../src/core/types.ts';
+import { makeBackup, readBackup, restoreBackup } from '../src/data/backup.ts';
 import { CATALOG } from '../src/data/exercises.ts';
 import { foodList } from '../src/data/foods.ts';
 import {
@@ -11,17 +12,20 @@ import {
   eatAgain,
   eatNumbers,
   eatRecipe,
+  entryName,
   foodOf,
   mealOf,
   saveAsRecipe,
 } from '../src/data/meals.ts';
 import { PICTURES } from '../src/data/pictures.ts';
+import { toFood } from '../src/data/products.ts';
 import { addSamples } from '../src/data/samples.ts';
 import {
   ALL,
   changeSettings,
   diary,
   foods,
+  load,
   measurements,
   recipes,
   settings,
@@ -74,6 +78,54 @@ describe('writing down meals', () => {
     const again = eatAgain(first, { day: TODAY, slot: 'snack' });
     expect(again).toMatchObject({ slot: 'snack', grams: 180, kcal: first.kcal });
     expect(again.id).not.toBe(first.id);
+  });
+});
+
+describe('numbers for the whole day', () => {
+  const day = { day: TODAY, slot: 'day' } as const;
+
+  test('count in the day and in no meal', () => {
+    const entry = eatNumbers('', { kcal: 300, protein: 20, carbs: 0, fat: 0 }, day);
+    eat(rice, 100, lunch);
+    expect(entryName(entry)).toBe('Quick add');
+    expect(mealOf(diary.get(), lunch)).toHaveLength(1);
+    expect(mealOf(diary.get(), day)).toEqual([entry]);
+    expect(sum(diary.get()).kcal).toBe(430);
+  });
+
+  test('survive a backup', async () => {
+    await eatNumbers('', { kcal: 300, protein: 0, carbs: 0, fat: 0 }, day);
+    await diary.put(...diary.get());
+    const { text } = await makeBackup();
+    await restoreBackup(readBackup(text));
+    expect(mealOf(diary.get(), day)).toMatchObject([{ kcal: 300, slot: 'day' }]);
+  });
+});
+
+describe('fiber', () => {
+  test('reaches days and recipes from before it was counted', async () => {
+    const { fiber: _, ...per100 } = rice.per100;
+    const old = { ...eat(rice, 200, lunch), fiber: undefined };
+    await diary.put(old);
+    await recipes.put({
+      id: 'r',
+      name: 'Rice',
+      portions: 1,
+      items: [{ food: { ...rice, per100 }, grams: 200 }],
+    });
+    const { target } = settings.get();
+    await changeSettings({ target: { ...target, kcal: 2200, fiber: undefined } });
+    await load();
+    expect(diary.find(old.id)?.fiber).toBe(0.8);
+    expect(recipePortion(recipes.get()[0] as Recipe).fiber).toBe(0.8);
+    expect(settings.get().target.fiber).toBe(31);
+  });
+
+  test('of a product is read, or left unknown', () => {
+    const milk = { code: '1', product_name: 'X', nutriments: { 'energy-kcal_100g': 50 } };
+    expect(toFood(milk)?.per100.fiber).toBeUndefined();
+    const oats = { ...milk, nutriments: { ...milk.nutriments, fiber_100g: '9.96' } };
+    expect(toFood(oats)?.per100.fiber).toBe(10);
   });
 });
 

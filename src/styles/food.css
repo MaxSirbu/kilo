@@ -128,6 +128,14 @@
   text-align: center;
 }
 
+.quick-add {
+  margin: 12px 0;
+}
+
+.meal-row:last-child {
+  margin-bottom: 8px;
+}
+
 .meal {
   overflow: hidden;
 }
@@ -297,7 +305,7 @@
 
 .values {
   display: grid;
-  grid-template-columns: repeat(4, auto);
+  grid-template-columns: repeat(5, auto);
   justify-content: space-between;
   gap: 8px;
   padding: 16px var(--side);

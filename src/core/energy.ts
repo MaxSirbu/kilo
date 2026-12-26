@@ -18,6 +18,9 @@ export function dailyEnergy(profile: Profile, kg: number, year: number): number 
   return restingEnergy(profile, kg, year) * FACTOR[profile.activity];
 }
 
+/** At least the 25 g advised for adults in Europe, and more for whoever eats more. */
+export const fiberFor = (kcal: number) => Math.max(25, Math.round(kcal * 0.014));
+
 export function proposeTarget(profile: Profile, kg: number, year: number): Nutrients {
   const wanted = dailyEnergy(profile, kg, year) * CHANGE[profile.goal];
   const kcal = Math.round(Math.max(wanted, FLOOR[profile.formula]) / 10) * 10;
@@ -25,8 +28,12 @@ export function proposeTarget(profile: Profile, kg: number, year: number): Nutri
   const protein = Math.round(Math.min(kg * PROTEIN[profile.goal], (kcal * 0.33) / 4));
   const fat = Math.round((kcal * 0.28) / 9);
   const carbs = Math.max(0, Math.round((kcal - protein * 4 - fat * 9) / 4));
-  return { kcal, protein, carbs, fat };
+  return { kcal, protein, carbs, fat, fiber: fiberFor(kcal) };
 }
 
 export const energyOf = (value: Omit<Nutrients, 'kcal'>) =>
   value.protein * 4 + value.carbs * 4 + value.fat * 9;
+
+/** On European labels fiber is not part of the carbs and has 2 kcal for each gram. */
+export const labelEnergy = (value: Omit<Nutrients, 'kcal'>) =>
+  energyOf(value) + (value.fiber ?? 0) * 2;

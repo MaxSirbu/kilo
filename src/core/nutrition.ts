@@ -1,3 +1,4 @@
+import { labelEnergy } from './energy.ts';
 import type { DiaryEntry, Food, MealSlot, Nutrients, Recipe } from './types.ts';
 
 export const NOTHING: Nutrients = { kcal: 0, protein: 0, carbs: 0, fat: 0 };
@@ -10,7 +11,20 @@ export function scale(value: Nutrients, part: number): Nutrients {
     protein: tenth(value.protein * part),
     carbs: tenth(value.carbs * part),
     fat: tenth(value.fat * part),
+    ...(value.fiber !== undefined && { fiber: tenth(value.fiber * part) }),
   };
+}
+
+/** What somebody typed. Calories left empty are counted from the rest. */
+export function filled({
+  kcal,
+  protein = 0,
+  carbs = 0,
+  fat = 0,
+  fiber,
+}: Partial<Nutrients>): Nutrients {
+  const parts = { protein, carbs, fat, ...(fiber !== undefined && { fiber }) };
+  return { kcal: kcal ?? Math.round(labelEnergy(parts)), ...parts };
 }
 
 export const amountOf = (food: Pick<Food, 'per100'>, grams: number) =>
@@ -23,6 +37,7 @@ export function sum(list: Iterable<Nutrients>): Nutrients {
     total.protein += entry.protein;
     total.carbs += entry.carbs;
     total.fat += entry.fat;
+    if (entry.fiber !== undefined) total.fiber = (total.fiber ?? 0) + entry.fiber;
   }
   return scale(total, 1);
 }

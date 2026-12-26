@@ -3,7 +3,6 @@ import {
   formatNumber,
   formatShort,
   formatWeight,
-  formatWhole,
   toUnits,
   type Units,
 } from '../core/format.ts';
@@ -44,19 +43,26 @@ export const SLOTS: Record<MealSlot, string> = texts({
   lunch: ['Lunch', 'Prânz'],
   dinner: ['Dinner', 'Cină'],
   snack: ['Snacks', 'Gustări'],
+  day: ['Added to the day', 'Adăugate la zi'],
 });
 export const SLOT_ORDER: readonly MealSlot[] = ['breakfast', 'lunch', 'dinner', 'snack'];
 
 const repsText = (reps: number) => say(`${reps} ${reps === 1 ? 'rep' : 'reps'}`, `${reps} rep.`);
 
-/** The macronutrients of a target in one line. */
-export const macrosText = ({ protein, carbs, fat }: Nutrients) => {
-  const [p, c, f] = [protein, carbs, fat].map(formatWhole);
-  return say(
-    `${p} g protein, ${c} g carbs, ${f} g fat`,
-    `${p} g proteine, ${c} g carbohidrați, ${f} g grăsimi`,
-  );
-};
+export const NUTRIENTS = () =>
+  [
+    ['protein', say('Protein', 'Proteine')],
+    ['carbs', say('Carbs', 'Carbohidrați')],
+    ['fat', say('Fat', 'Grăsimi')],
+    ['fiber', say('Fiber', 'Fibre')],
+  ] as const;
+
+/** The nutrients in one line, without those that are missing. */
+export const macrosText = (value: Nutrients) =>
+  NUTRIENTS()
+    .filter(([key]) => value[key])
+    .map(([key, label]) => `${formatShort(value[key] ?? 0)} g ${label.toLowerCase()}`)
+    .join(', ');
 
 /** A set in a few characters: "80 kg × 5". */
 export function setText(set: Partial<SetEntry>, tracking: Tracking, units: Units): string {

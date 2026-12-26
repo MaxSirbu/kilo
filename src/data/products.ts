@@ -36,6 +36,7 @@ export function toFood(product: Product): Food | undefined {
   const serving = read(product.serving_quantity);
   const unit = /\d\s*(ml|cl|l)\b/i.test(product.quantity ?? '') ? 'ml' : 'g';
   const tenth = (value: unknown) => Math.round((read(value) ?? 0) * 10) / 10;
+  const fiber = read(values.fiber_100g);
   return {
     id: `off:${product.code}`,
     name,
@@ -47,6 +48,7 @@ export function toFood(product: Product): Food | undefined {
       protein: tenth(values.proteins_100g),
       carbs: tenth(values.carbohydrates_100g),
       fat: tenth(values.fat_100g),
+      ...(fiber !== undefined && { fiber: tenth(fiber) }),
     },
     portions: serving && serving < 2000 ? [{ name: say('serving', 'porție'), grams: serving }] : [],
     source: 'off',

@@ -70,12 +70,13 @@ const monthLabels = (mondays: readonly string[]) => (at: number) => {
 
 function dayTotals(list: readonly DiaryEntry[], now: string, days: number) {
   const first = addDays(now, 1 - days);
-  const found = new Map<string, { kcal: number; protein: number }>();
+  const found = new Map<string, { kcal: number; protein: number; fiber: number }>();
   for (const entry of list) {
     if (entry.day < first || entry.day > now) continue;
-    const day = found.get(entry.day) ?? { kcal: 0, protein: 0 };
+    const day = found.get(entry.day) ?? { kcal: 0, protein: 0, fiber: 0 };
     day.kcal += entry.kcal;
     day.protein += entry.protein;
+    day.fiber += entry.fiber ?? 0;
     found.set(entry.day, day);
   }
   return found;
@@ -141,7 +142,7 @@ function Food({ now, days }: { now: string; days: number }) {
   if (totals.size === 0) return null;
   // The day of today is not over, so it does not pull the average down.
   const whole = [...totals].filter(([day]) => day !== now);
-  const mean = (days: typeof whole, key: 'kcal' | 'protein') =>
+  const mean = (days: typeof whole, key: 'kcal' | 'protein' | 'fiber') =>
     days.length ? days.reduce((all, [, day]) => all + day[key], 0) / days.length : 0;
 
   // A bar for each day of a month. In a longer time the days would be thinner than a line, so a
@@ -189,8 +190,8 @@ function Food({ now, days }: { now: string; days: number }) {
             ? {
                 value: `${formatWhole(mean(whole, 'kcal'))} kcal`,
                 text: say(
-                  `on average, ${formatWhole(mean(whole, 'protein'))} g protein`,
-                  `în medie, ${formatWhole(mean(whole, 'protein'))} g proteine`,
+                  `on average, ${formatWhole(mean(whole, 'protein'))} g protein, ${formatWhole(mean(whole, 'fiber'))} g fiber`,
+                  `în medie, ${formatWhole(mean(whole, 'protein'))} g proteine, ${formatWhole(mean(whole, 'fiber'))} g fibre`,
                 ),
               }
             : undefined

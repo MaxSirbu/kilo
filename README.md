@@ -31,7 +31,9 @@
 
 ### Calories
 
-- The calorie and macro target comes from age, height, weight, activity and goal, with the Mifflin-St
+- Quick add: two taps and a number put calories on the day, with or without protein, carbs, fat and
+  fiber. No food and no meal to choose.
+- The calorie, macro and fiber target comes from age, height, weight, activity and goal, with the Mifflin-St
   Jeor formula. You can also type your own. It is an estimate, not medical advice.
 - Barcodes: packaged products come from Open Food Facts, then stay on the phone.
 - A list of basic foods that works without internet.
@@ -49,7 +51,7 @@ The app starts in English. Settings has Romanian too, for everything except the 
 screens, foods, instructions and notifications. The search understands both languages.
 
 <p align="center">
-  <img src="docs/screens/food.png" width="24%" alt="Searching for a food">
+  <img src="docs/screens/quick.png" width="24%" alt="Quick add: calories, protein, carbs, fat and fiber for the day">
   <img src="docs/screens/amount.png" width="24%" alt="Choosing the amount, with the nutrition values">
   <img src="docs/screens/history.png" width="24%" alt="Workout history, with the calendar of the month">
   <img src="docs/screens/dark.png" width="24%" alt="The dark theme">

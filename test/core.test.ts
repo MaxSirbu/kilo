@@ -22,7 +22,7 @@ import {
   warmupFor,
   workoutVolume,
 } from '../src/core/lifting.ts';
-import { amountOf, habits, recipePortion, slotAt, sum } from '../src/core/nutrition.ts';
+import { amountOf, filled, habits, recipePortion, slotAt, sum } from '../src/core/nutrition.ts';
 import { search } from '../src/core/search.ts';
 import type { DiaryEntry, Food, Profile, SetEntry, SetKind, Workout } from '../src/core/types.ts';
 import { CATALOG, wordsOf } from '../src/data/exercises.ts';
@@ -218,9 +218,27 @@ describe('energy', () => {
 describe('food', () => {
   const food = foodList().find((entry) => entry.name === 'Banana') as Food;
   test('amounts', () => {
-    expect(amountOf(food, 120)).toEqual({ kcal: 107, protein: 1.3, carbs: 27.4, fat: 0.4 });
+    expect(amountOf(food, 120)).toEqual({
+      kcal: 107,
+      protein: 1.3,
+      carbs: 27.4,
+      fat: 0.4,
+      fiber: 3.1,
+    });
     expect(sum([amountOf(food, 100), amountOf(food, 100)]).kcal).toBe(178);
     expect(recipePortion({ portions: 2, items: [{ food, grams: 200 }] }).kcal).toBe(89);
+  });
+  test('fiber that is not known stays unknown, and the rest is still added up', () => {
+    const plain = { kcal: 100, protein: 1, carbs: 2, fat: 3 };
+    expect(sum([plain]).fiber).toBeUndefined();
+    expect(sum([plain, { ...plain, fiber: 2.5 }, { ...plain, fiber: 1 }]).fiber).toBe(3.5);
+  });
+  test('any number can be written alone', () => {
+    expect(filled({ kcal: 250 })).toEqual({ kcal: 250, protein: 0, carbs: 0, fat: 0 });
+    expect(filled({ protein: 20 }).kcal).toBe(80);
+    expect(filled({ fiber: 5 })).toMatchObject({ kcal: 10, fiber: 5 });
+    // A zero that was typed is kept.
+    expect(filled({ kcal: 0, protein: 20 }).kcal).toBe(0);
   });
   test('the meal of the hour', () => {
     expect([8, 13, 17, 20, 23, 2].map(slotAt)).toEqual([
@@ -267,8 +285,8 @@ describe('food', () => {
   test('the list of foods makes sense', () => {
     expect(new Set(foodList().map((entry) => entry.id)).size).toBe(foodList().length);
     for (const entry of foodList()) {
-      const { kcal, protein, carbs, fat } = entry.per100;
-      expect([kcal, protein, carbs, fat].every(Number.isFinite), entry.name).toBe(true);
+      const { kcal, protein, carbs, fat, fiber } = entry.per100;
+      expect([kcal, protein, carbs, fat, fiber].every(Number.isFinite), entry.name).toBe(true);
       expect(protein + carbs + fat, entry.name).toBeLessThanOrEqual(101);
       expect(
         entry.portions.length > 0 && entry.portions.every((p) => p.name && p.grams > 0),
