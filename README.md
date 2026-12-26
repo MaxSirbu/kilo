@@ -1,85 +1,90 @@
 <p align="center">
-  <img src="docs/icon.png" width="112" alt="Iconița Kilo">
+  <img src="docs/icon.png" width="112" alt="Kilo icon">
 </p>
 
 <h1 align="center">Kilo</h1>
 
 <p align="center">
-  Antrenamente și calorii într-o singură aplicație de Android.<br>
-  Fără cont, fără server, fără abonament: tot ce scrii rămâne pe telefon.
+  Workouts and calories in one Android app.<br>
+  No account, no server, no subscription: everything you log stays on your phone.
 </p>
 
 <p align="center">
-  <img src="docs/screens/today.png" width="24%" alt="Ziua de azi: caloriile rămase, macronutrienții și mesele">
-  <img src="docs/screens/workout.png" width="24%" alt="Un antrenament în curs, cu seriile făcute și pauza dintre ele">
-  <img src="docs/screens/exercise.png" width="24%" alt="Pagina unui exercițiu, cu imaginea mișcării și mușchii lucrați">
-  <img src="docs/screens/progress.png" width="24%" alt="Progresul: antrenamente și volum pe săptămână">
+  <img src="docs/screens/today.png" width="24%" alt="Today: calories left, macros and meals">
+  <img src="docs/screens/workout.png" width="24%" alt="A workout in progress, with the sets done and the rest between them">
+  <img src="docs/screens/exercise.png" width="24%" alt="The page of an exercise, with a picture of the movement and the muscles it works">
+  <img src="docs/screens/progress.png" width="24%" alt="Progress: workouts and volume per week">
 </p>
 
-## Ce știe să facă
+## What it does
 
-### Antrenamente, în stilul Strong
+### Workouts, in the style of Strong
 
-- Tabelul de serii arată ce ai ridicat data trecută lângă ce ai de ridicat acum. Dacă repeți la fel,
-  o serie se notează cu o singură apăsare.
-- Tastatură proprie, cu pașii unui disc și cu discurile de pus pe bară.
-- Pauză între serii, cu numărătoare în notificări și alarmă care sună și cu ecranul stins.
-- Șabloane, superserii, serii de încălzire, drop set și până la epuizare, note.
-- 277 de exerciții cu nume ca în Strong, imagini pentru 221 dintre ele și desenul mușchilor lucrați.
-  Căutarea înțelege și română: „piept”, „gantere”, „spate”. Poți adăuga exercițiile tale.
-- Recorduri, 1RM estimat, istoric și grafice pentru fiecare exercițiu.
+- The set table shows what you lifted last time next to what you are about to lift. If you repeat it,
+  one tap logs the set.
+- Its own keypad, with steps the size of a plate and the plates to put on the bar.
+- Rest timer, with a countdown in the notifications and an alarm that rings with the screen off too.
+- Templates, supersets, warm-up sets, drop sets, sets to failure, notes.
+- 277 exercises named as in Strong, pictures for 221 of them and a drawing of the muscles worked. You
+  can add your own.
+- Records, estimated 1RM, history and charts for each exercise.
 
-### Calorii
+### Calories
 
-- Ținta de calorii și macronutrienți se calculează din vârstă, înălțime, greutate, mișcare și scop,
-  cu formula Mifflin-St Jeor. O poți scrie și de mână. Este o estimare, nu un sfat medical.
-- Cod de bare: produsele ambalate vin din Open Food Facts, apoi rămân pe telefon.
-- Listă de alimente de bază în română, care merge fără internet.
-- Rețete cu porții, mese salvate, masa de ieri copiată dintr-o apăsare.
+- The calorie and macro target comes from age, height, weight, activity and goal, with the Mifflin-St
+  Jeor formula. You can also type your own. It is an estimate, not medical advice.
+- Barcodes: packaged products come from Open Food Facts, then stay on the phone.
+- A list of basic foods that works without internet.
+- Recipes with servings, saved meals, yesterday's meal copied with one tap.
 
-### Progres
+### Progress
 
-- Antrenamente, volum și calorii pe săptămâni, mușchii lucrați în ultimele 7 zile.
-- Greutate și măsurători ale corpului.
-- Copie completă într-un fișier și înapoi, plus antrenamentele ca tabel CSV.
+- Workouts, volume and calories per week, muscles worked in the last 7 days.
+- Weight and body measurements.
+- A full backup to a file and back, plus your workouts as a CSV table.
+
+### English and Romanian
+
+The app starts in English. Settings has Romanian too, for everything except the names of the exercises:
+screens, foods, instructions and notifications. The search understands both languages.
 
 <p align="center">
-  <img src="docs/screens/food.png" width="24%" alt="Căutarea unui aliment">
-  <img src="docs/screens/amount.png" width="24%" alt="Alegerea cantității, cu valorile nutritive">
-  <img src="docs/screens/history.png" width="24%" alt="Istoricul antrenamentelor, cu calendarul lunii">
-  <img src="docs/screens/dark.png" width="24%" alt="Tema întunecată">
+  <img src="docs/screens/food.png" width="24%" alt="Searching for a food">
+  <img src="docs/screens/amount.png" width="24%" alt="Choosing the amount, with the nutrition values">
+  <img src="docs/screens/history.png" width="24%" alt="Workout history, with the calendar of the month">
+  <img src="docs/screens/dark.png" width="24%" alt="The dark theme">
 </p>
 
-Persoana din capturi nu există; datele ei sunt inventate de `src/dev/demo.ts`.
+The person in the screenshots does not exist; `src/dev/demo.ts` makes up the data.
 
-## Instalare
+## Install
 
-Aplicația cere Android 8 sau mai nou.
+You need Android 8 or newer.
 
-1. Deschide pe telefon [ultima versiune](https://github.com/MaxSirbu/kilo/releases/latest) și descarcă
-   fișierul `.apk`.
-2. Deschide fișierul. Prima dată Android întreabă dacă browserul are voie să instaleze aplicații.
+1. On your phone, open the [latest version](https://github.com/MaxSirbu/kilo/releases/latest) and
+   download the `.apk` file.
+2. Open the file. The first time, Android asks whether your browser may install apps.
 
-De aici înainte se actualizează singură. Când o deschizi, te anunță dacă a apărut o versiune nouă pe
-GitHub; prima dată îi dai voie să instaleze. După aceea, pe Android 12 sau mai nou, caută și instalează
-singură de două ori pe zi, prin Wi-Fi, numai când nu o folosești și nu ai un antrenament în curs. Pe
-Android 8–11, telefonul cere confirmarea ta la fiecare versiune. Poți căuta și din Setări.
+From then on it updates itself. When you open it, it tells you if there is a new version on GitHub; the
+first time, you allow it to install. After that, on Android 12 or newer, it checks and installs by
+itself twice a day, over Wi-Fi, only while you are not using it and have no workout in progress. On
+Android 8–11, the phone asks you to confirm each version. You can also check from Settings.
 
-## Cum se construiește
+## Build
 
-Ai nevoie de Node 24, JDK 21 și Android SDK 37.
+You need Node 24, JDK 21 and Android SDK 37.
 
 ```sh
 npm install
-npm run pictures            # aduce imaginile exercițiilor, vezi mai jos
-npm run dev                 # în browser, la http://localhost:5230
-npm run android -- debug    # APK de test, în release/
+npm run pictures            # downloads the exercise pictures, see below
+npm run dev                 # in the browser, at http://localhost:5230
+npm run android -- debug    # test APK, in release/
 ```
 
-`http://localhost:5230/?demo` umple aplicația cu datele din capturi. Șterge tot ce era în ea, dar numai
-în browser.
+`http://localhost:5230/?demo` fills the app with the data from the screenshots. It deletes everything
+that was there, but only in the browser.
 
-Pentru un APK semnat, pune cheia ta în `android/keystore.properties`, apoi rulează `npm run android`:
+For a signed APK, put your key in `android/keystore.properties`, then run `npm run android`:
 
 ```properties
 storeFile=kilo.keystore
@@ -87,38 +92,41 @@ alias=kilo
 password=…
 ```
 
-Fișierele cheii nu ajung în git. Păstrează-le: fără ele, o versiune nouă nu se mai poate instala peste
-cea veche.
+The key files never go into git. Keep them safe: without them, a new version can no longer be installed
+over the old one.
 
-### O versiune nouă
+### A new version
 
-`npm run release -- 1.1.0` verifică totul, face APK-ul semnat și trimite pe GitHub commitul și
-eticheta. Apoi publici acolo versiunea cu cele două fișiere din `release/`: `kilo-1.1.0.apk` și
-`latest.json`. Al doilea spune telefoanelor ce versiune este, cât are fișierul și ce sumă SHA-256.
-Fără el, aplicațiile instalate nu află de versiunea nouă.
+`npm run release -- 1.2.0` checks everything, builds the signed APK and pushes the commit and the tag to
+GitHub. Then you publish the version there with the two files from `release/`: `kilo-1.2.0.apk` and
+`latest.json`. The second tells the phones which version it is, how large the file is and its SHA-256
+sum. Without it, installed apps do not find out about the new version.
 
-## Cum este făcut
+## How it is made
 
 ```
-src/core/     calcule fără ecran și fără bază de date: 1RM, discuri, recorduri, calorii, ținte
-src/data/     ce se salvează pe telefon, antrenamentul în curs, copia de siguranță, listele
-src/native/   ce știe telefonul: alarmă, vibrații, scanner, fișiere
-src/ui/       piesele: pagini, foi, câmpuri, grafice, desenul corpului
-src/screens/  ecranele
-android/      aplicația Android și alarma de pauză (Java)
-test/         teste pentru calcule, salvare, mese și liste
+src/core/     logic without a screen or a database: 1RM, plates, records, calories, targets, language
+src/data/     what is saved on the phone, the workout in progress, the backup, the lists
+src/native/   what the phone can do: alarm, vibration, scanner, files, updates
+src/ui/       the pieces: pages, sheets, fields, charts, the body drawing
+src/screens/  the screens
+android/      the Android app, the rest alarm and the updates (Java)
+test/         tests for the calculations, saving, meals, lists and languages
 ```
 
-React, TypeScript și Vite, împachetate cu Capacitor. Datele stau în IndexedDB. Antrenamentul în curs se
-scrie la fiecare schimbare, deci nu se pierde dacă telefonul închide aplicația.
+React, TypeScript and Vite, packaged with Capacitor. The data lives in IndexedDB. The workout in progress
+is written at every change, so it is not lost if the phone closes the app.
 
-**Alarma de pauză** nu depinde de pagină: Android oprește cronometrele din ea când se stinge ecranul.
-Pagina dă telefonului ora la care se termină pauza, iar `AlarmManager` sună exact atunci. Cât timp te
-uiți la aplicație, sună și vibrează fără să mai acopere ecranul cu o notificare.
+**The two languages** sit next to each other in the code: `say('Add set', 'Adaugă o serie')`. There are
+no separate translation files to keep in step.
 
-**Ce iese din telefon**: codul scanat sau numele căutat în Open Food Facts, și numai când cauți acolo.
-Pentru actualizări, aplicația citește versiunea nouă de pe GitHub, fără să trimită ceva din datele tale.
-Copia automată a telefonului în cloud este oprită pentru aplicație.
+**The rest alarm** does not depend on the page: Android stops its timers when the screen turns off. The
+page gives the phone the time the rest ends, and `AlarmManager` rings exactly then. While you are looking
+at the app, it rings and vibrates without covering the screen with a notification.
+
+**What leaves the phone**: the barcode you scan or the name you search for in Open Food Facts, and only
+when you search there. For updates, the app reads the new version from GitHub and sends none of your data.
+The phone's automatic cloud backup is turned off for the app.
 
 ```sh
 npm test
@@ -126,13 +134,13 @@ npm run typecheck
 npm run lint
 ```
 
-## Imagini și date ale altora
+## Pictures and data from others
 
-- Imaginile exercițiilor: [Exercise data by RepDB (repdb.co)](https://repdb.co). Se pot folosi în
-  aplicații cu această mențiune, dar nu se pot republica, așa că nu sunt în depozit.
-- Produsele ambalate: [Open Food Facts](https://world.openfoodfacts.org), licența ODbL.
-- Desenul corpului: [react-native-body-highlighter](https://github.com/HichamELBSI/react-native-body-highlighter), MIT.
-- Iconițele: [Material Symbols](https://github.com/google/material-design-icons), Apache 2.0.
+- Exercise pictures: [Exercise data by RepDB (repdb.co)](https://repdb.co). They may be used in apps with
+  this credit, but not republished, so they are not in the repository.
+- Packaged products: [Open Food Facts](https://world.openfoodfacts.org), ODbL license.
+- Body drawing: [react-native-body-highlighter](https://github.com/HichamELBSI/react-native-body-highlighter), MIT.
+- Icons: [Material Symbols](https://github.com/google/material-design-icons), Apache 2.0.
 
-Detalii în [THIRD-PARTY.md](THIRD-PARTY.md). Kilo nu are legătură cu aplicația Strong. Codul este liber,
-sub [licența MIT](LICENSE).
+Details in [THIRD-PARTY.md](THIRD-PARTY.md). Kilo is not connected to the Strong app. The code is free
+software under the [MIT license](LICENSE).
