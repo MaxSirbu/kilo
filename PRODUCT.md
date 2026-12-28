@@ -34,6 +34,7 @@ One day, one page: the kilograms lifted, the kilograms on the scale and the kilo
 
 - Interface in English by default, Romanian from Settings. Exercise names in English as in Strong, "Bench Press (Barbell)"; the search understands both languages.
 - Food: barcode scanning, macronutrients with their own targets, saved meals and recipes, a daily target computed from height, weight, age and goal, which can be changed by hand.
+- Scanning in the shop: nutrition values first, then the additives, a score from 0 to 100 and better choices of the same kind. What is not known is said, never guessed.
 - Data stays on the phone. The whole of it can be saved to and restored from a file.
 - Kilograms and kilocalories. Pounds as a setting.
 - No medical claims. The computed target is an estimate and says so.

@@ -14,6 +14,9 @@
   --good: #147639;
   --good-fill: #1e9e52;
   --good-tint: #e5f6eb;
+  --fine-fill: #8bc34a;
+  --warn-fill: #f08c1b;
+  --bad-fill: #dc3a30;
   --warn: #a35200;
   --warn-tint: #fff1dd;
   --bad: #c4281f;
@@ -50,6 +53,9 @@
   --good: #56c881;
   --good-fill: #1f8f4c;
   --good-tint: #11291b;
+  --fine-fill: #9bd15b;
+  --warn-fill: #f0963a;
+  --bad-fill: #f0564c;
   --warn: #f0a64f;
   --warn-tint: #33230f;
   --bad: #ff8079;

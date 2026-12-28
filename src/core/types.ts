@@ -1,4 +1,5 @@
 import type { Language } from './language.ts';
+import type { Facts, Kind } from './score.ts';
 
 /** Everything the app remembers. Weights are always kilograms, distances kilometres, times seconds. */
 
@@ -131,6 +132,33 @@ export interface Food {
   portions: Portion[];
   source: 'list' | 'own' | 'off';
   words?: string;
+}
+
+/** A packaged product somebody looked at, with everything its page shows. The barcode is the id. */
+export interface Product {
+  id: string;
+  at: number;
+  name: string;
+  brand?: string;
+  quantity?: string;
+  picture?: string;
+  kind: Kind;
+  facts: Facts;
+  /** The points of Nutri-Score, when they can be counted. */
+  points?: number;
+  /** Their numbers, like "e250". Missing when the ingredients are not known. */
+  additives?: string[];
+  /** True when some ingredients could not be read, so there may be more additives. */
+  partly?: boolean;
+  ingredients?: string;
+  allergens: string[];
+  organic: boolean;
+  /** 4 is ultra-processed. */
+  nova?: number;
+  /** From the widest to the narrowest. */
+  categories: string[];
+  /** What goes in the diary. Missing when the calories are not known. */
+  food?: Food;
 }
 
 /** "day" is for numbers written on the day itself, in no meal. */

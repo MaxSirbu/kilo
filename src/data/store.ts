@@ -8,6 +8,7 @@ import type {
   ExerciseSettings,
   Food,
   Measurement,
+  Product,
   Recipe,
   Settings,
   Template,
@@ -110,6 +111,8 @@ export const recipes = table<Recipe>('recipes', (a, b) => a.name.localeCompare(b
 export const measurements = table<Measurement>('measurements', (a, b) =>
   a.day < b.day ? -1 : a.day > b.day ? 1 : 0,
 );
+/** The products somebody looked at, the newest first. */
+export const scans = table<Product>('scans', (a, b) => b.at - a.at);
 export const settings = single<Settings>('settings', DEFAULTS);
 settings.subscribe(() => setLanguage(settings.get().language));
 export const active = single<ActiveWorkout | null>('active', null);
@@ -123,6 +126,7 @@ export const ALL = {
   foods,
   recipes,
   measurements,
+  scans,
 };
 
 /** Rows from before fiber was counted get it from the list of foods, where the food is there. */

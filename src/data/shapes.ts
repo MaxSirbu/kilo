@@ -73,4 +73,16 @@ export const SHAPES: Record<Table, Check> = {
     items: listOf(shape({ food, grams: number })),
   }),
   measurements: shape({ id: text, kind: text, day, value: number }),
+  scans: shape({
+    id: text,
+    at: number,
+    name: text,
+    kind: text,
+    facts: shape({}),
+    points: maybe(number),
+    additives: maybe(listOf(text)),
+    allergens: listOf(text),
+    categories: listOf(text),
+    food: maybe(food),
+  }),
 };

@@ -8,6 +8,7 @@ import './styles/base.css';
 import './styles/ui.css';
 import './styles/train.css';
 import './styles/food.css';
+import './styles/product.css';
 import './styles/progress.css';
 import { Crash } from './ui/Crash.tsx';
 import { toast } from './ui/layers.tsx';

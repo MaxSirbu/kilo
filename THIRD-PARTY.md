@@ -29,5 +29,7 @@ using them somewhere else.
 **Icons**: [Material Symbols](https://github.com/google/material-design-icons), Apache License 2.0.
 
 **Packaged products**: [Open Food Facts](https://world.openfoodfacts.org), Open Database License
-(ODbL). Nothing from it is stored in this repository; the app asks for a product when its barcode is
-scanned or its name is searched.
+(ODbL). The app asks for a product when its barcode is scanned or its name is searched; the pictures of
+products are under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The names of the
+additives in `src/data/additive-names.ts` come from its list of additives and stay under the ODbL;
+`node tools/additives.mjs` brings them again.

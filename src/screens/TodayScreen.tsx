@@ -20,6 +20,7 @@ import { openFood } from './FoodPage.tsx';
 import { amountText, openEntry, openNumbers } from './FoodSheets.tsx';
 import { macrosText, NUTRIENTS, SLOT_ORDER, SLOTS } from './labels.ts';
 import { openMeasure } from './MeasureSheet.tsx';
+import { openScan } from './ProductPage.tsx';
 import { openWorkoutDetail, volumeText } from './WorkoutDetail.tsx';
 import { beginWorkout, openWorkout } from './WorkoutPage.tsx';
 import { NoteSheet } from './WorkoutSheets.tsx';
@@ -330,9 +331,14 @@ export function TodayScreen() {
       </button>
       <Energy total={sum(entries)} target={target} />
       <div className="pad quick-add">
-        <button type="button" className="button quiet wide" onClick={() => quickAdd(day)}>
+        <button type="button" className="button quiet" onClick={openScan}>
+          <Icon name="barcode_scanner" />
+          {say('Scan', 'Scanează')}
+          <span className="unseen"> {say('a product', 'un produs')}</span>
+        </button>
+        <button type="button" className="button quiet" onClick={() => quickAdd(day)}>
           <Icon name="add" />
-          {say('Quick add', 'Adăugare rapidă')}
+          {say('Quick add', 'Adaugă rapid')}
         </button>
       </div>
       {loose.length > 0 && <Meal day={day} slot="day" list={loose} />}

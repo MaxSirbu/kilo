@@ -129,6 +129,9 @@
 }
 
 .quick-add {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
   margin: 12px 0;
 }
 

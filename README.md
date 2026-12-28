@@ -39,6 +39,18 @@
 - A list of basic foods that works without internet.
 - Recipes with servings, saved meals, yesterday's meal copied with one tap.
 
+### What is in it
+
+- Scan a product in the shop and see its nutrition values first, each marked low, medium or high, then
+  its additives, with the reason why some of them are flagged.
+- A score from 0 to 100: 60 points for nutrition, 30 for additives, 10 for an organic label. Tap it to
+  see how it was made.
+- Better choices: similar products with a clearly better score.
+- Allergens, ingredients, and a list of everything you scanned.
+
+It covers the food and drinks that volunteers added to Open Food Facts. When the ingredients are missing
+there, the app says so instead of guessing.
+
 ### Progress
 
 - Workouts, volume and calories per week, muscles worked in the last 7 days.
@@ -126,8 +138,13 @@ no separate translation files to keep in step.
 page gives the phone the time the rest ends, and `AlarmManager` rings exactly then. While you are looking
 at the app, it rings and vibrates without covering the screen with a notification.
 
-**What leaves the phone**: the barcode you scan or the name you search for in Open Food Facts, and only
-when you search there. For updates, the app reads the new version from GitHub and sends none of your data.
+**The score** is in `src/core/score.ts`. The nutrition part follows the points of Nutri-Score, the marks
+low, medium and high follow the British front-of-pack labels, and the risks of additives, in
+`src/data/additives.ts`, come from what EFSA and the WHO published. It is a guide for comparing products,
+not medical advice.
+
+**What leaves the phone**: the barcode you scan, the name you search for in Open Food Facts, and the
+category of a scanned product, to find better ones. Only when you scan or search. For updates, the app reads the new version from GitHub and sends none of your data.
 The phone's automatic cloud backup is turned off for the app.
 
 ```sh
@@ -140,7 +157,8 @@ npm run lint
 
 - Exercise pictures: [Exercise data by RepDB (repdb.co)](https://repdb.co). They may be used in apps with
   this credit, but not republished, so they are not in the repository.
-- Packaged products: [Open Food Facts](https://world.openfoodfacts.org), ODbL license.
+- Packaged products and the names of the additives: [Open Food Facts](https://world.openfoodfacts.org),
+  ODbL license. Product pictures: CC BY-SA.
 - Body drawing: [react-native-body-highlighter](https://github.com/HichamELBSI/react-native-body-highlighter), MIT.
 - Icons: [Material Symbols](https://github.com/google/material-design-icons), Apache 2.0.
 

@@ -9,6 +9,7 @@ export const TABLES = [
   'foods',
   'recipes',
   'measurements',
+  'scans',
 ] as const;
 export type Table = (typeof TABLES)[number];
 
@@ -16,10 +17,13 @@ let connection: Promise<IDBPDatabase> | undefined;
 
 /** Everything is on the phone. "single" keeps the settings and the workout in progress. */
 export function database(): Promise<IDBPDatabase> {
-  connection ??= openDB('kilo', 1, {
+  connection ??= openDB('kilo', 2, {
+    // Version 2 brought the scanned products. Tables that are already there stay as they are.
     upgrade(db) {
-      for (const table of TABLES) db.createObjectStore(table, { keyPath: 'id' });
-      db.createObjectStore('single');
+      for (const table of TABLES) {
+        if (!db.objectStoreNames.contains(table)) db.createObjectStore(table, { keyPath: 'id' });
+      }
+      if (!db.objectStoreNames.contains('single')) db.createObjectStore('single');
     },
   });
   return connection;

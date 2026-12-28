@@ -1,0 +1,195 @@
+/* A product from the shop */
+
+.dot {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+}
+
+.dot.best {
+  background: var(--good-fill);
+}
+
+.dot.fine {
+  background: var(--fine-fill);
+}
+
+.dot.some {
+  background: var(--warn-fill);
+}
+
+.dot.worst {
+  background: var(--bad-fill);
+}
+
+.product-picture {
+  display: grid;
+  place-items: center;
+  flex: none;
+  overflow: hidden;
+  border-radius: var(--radius-small);
+  /* The pictures are taken on white, also in the dark theme. */
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: #59616b;
+}
+
+.product-picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.product-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px var(--side) 16px;
+}
+
+.product-head > div {
+  min-width: 0;
+}
+
+.product-head h1 {
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.score {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: calc(100% - 2 * var(--side));
+  min-height: 72px;
+  padding: 10px 12px 10px 16px;
+}
+
+.score:active {
+  background: var(--fill);
+}
+
+.score .dot {
+  width: 20px;
+  height: 20px;
+}
+
+.score b {
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+
+.score small {
+  display: block;
+  color: var(--soft);
+  font-size: 0.875rem;
+}
+
+.score > svg {
+  color: var(--soft);
+}
+
+.score-value {
+  color: var(--soft);
+}
+
+.score .score-value b {
+  color: var(--ink);
+  font-size: 1.75rem;
+}
+
+.heading > small {
+  color: var(--soft);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.nutrition {
+  padding: 0 var(--side);
+}
+
+.nutrition > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 48px;
+  padding: 5px 0;
+}
+
+.nutrition > div + div {
+  border-top: 1px solid var(--line);
+}
+
+.nutrition dt small {
+  display: block;
+  color: var(--soft);
+  font-size: 0.875rem;
+}
+
+.nutrition dd {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.additive {
+  overflow-wrap: anywhere;
+}
+
+.verdict {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 var(--side);
+}
+
+.sheet-text {
+  padding: 6px var(--side);
+}
+
+.note + .note,
+.credit {
+  margin-top: 8px;
+}
+
+.note.strong {
+  color: var(--ink);
+}
+
+.credit {
+  padding-block: 16px 24px;
+}
+
+.product-row {
+  min-height: 68px;
+}
+
+.product-score {
+  text-align: right;
+}
+
+.scan-foot {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.missing {
+  margin-top: 8px;
+  padding: 14px 16px 4px;
+}
+
+.missing b {
+  font-weight: 500;
+}
+
+.missing .text-button {
+  margin-left: -8px;
+}
