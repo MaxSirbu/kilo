@@ -183,16 +183,70 @@ async function ask(address: string, signal?: AbortSignal): Promise<Response> {
   return fetch(address, options);
 }
 
-async function findListed(code: string, fields: string): Promise<Listed | undefined> {
-  const clean = code.replace(/\D/g, '');
-  if (!clean) return undefined;
+/** The search writes some of the same things under other names. */
+interface Hit extends Listed {
+  additives?: string[];
+  allergens?: string[];
+  categories?: string[];
+  labels?: string[];
+}
+
+async function searchListed(
+  parameters: Record<string, string>,
+  signal?: AbortSignal,
+): Promise<Listed[]> {
+  const query = new URLSearchParams({
+    ...parameters,
+    fields: `${ALL_FIELDS},additives,allergens,categories,labels`,
+  });
+  const response = await ask(`https://search.openfoodfacts.org/search?${query}`, signal);
+  if (!response.ok) throw new Error(String(response.status));
+  const { hits = [] } = (await response.json()) as { hits?: Hit[] };
+  return hits.map((hit) => ({
+    ...hit,
+    additives_tags: hit.additives,
+    allergens_tags: hit.allergens,
+    categories_tags: hit.categories,
+    labels_tags: hit.labels,
+  }));
+}
+
+async function readProduct(code: string, fields: string): Promise<Listed | undefined> {
   const response = await ask(
-    `https://world.openfoodfacts.org/api/v2/product/${clean}?fields=${fields}`,
+    `https://world.openfoodfacts.org/api/v2/product/${code}?fields=${fields}`,
   );
   if (response.status === 404) return undefined;
   if (!response.ok) throw new Error(String(response.status));
   const { product } = (await response.json()) as { product?: Listed };
-  return product && { ...product, code: product.code || clean };
+  return product && { ...product, code: product.code || code };
+}
+
+/** The search runs on another server, which also knows the products, with a small delay. */
+async function readFromSearch(code: string): Promise<Listed> {
+  // American codes have 12 digits on the pack and 13 in the database.
+  const codes = code.length === 12 ? `("${code}" OR "0${code}")` : `"${code}"`;
+  const [first] = await searchListed({ q: `code:${codes}`, page_size: '1' });
+  // A new product may not be there yet, so only the main server can say that it does not exist.
+  if (!first) throw new Error('not in the search');
+  return first;
+}
+
+/** How long the main server is waited for before the other one is asked too. */
+const PATIENCE = 2500;
+
+async function findListed(code: string, fields: string): Promise<Listed | undefined> {
+  const clean = code.replace(/\D/g, '');
+  if (!clean) return undefined;
+  const main = readProduct(clean, fields);
+  const inTime = await Promise.race([
+    main.then(
+      (listed) => ({ listed }),
+      () => undefined,
+    ),
+    new Promise<undefined>((resolve) => setTimeout(resolve, PATIENCE)),
+  ]);
+  if (inTime) return inTime.listed;
+  return Promise.any([main, readFromSearch(clean)]);
 }
 
 /** Nothing when the product is not known. Throws when there is no answer at all. */
@@ -236,30 +290,15 @@ export const alikeIn = (categories: readonly string[]) =>
     .slice(-3)
     .reverse();
 
-/** The search writes the same things under other names. */
-interface Hit extends Listed {
-  additives?: string[];
-  categories?: string[];
-  labels?: string[];
-}
-
-async function listedIn(category: string, signal?: AbortSignal): Promise<Listed[]> {
-  const parameters = new URLSearchParams({
-    q: `categories:"${category}" AND nutriscore_grade:(a OR b OR c)${nearHere()}`,
-    sort_by: '-unique_scans_n',
-    page_size: '40',
-    fields: `${ALL_FIELDS},additives,categories,labels`,
-  });
-  const response = await ask(`https://search.openfoodfacts.org/search?${parameters}`, signal);
-  if (!response.ok) throw new Error(String(response.status));
-  const { hits = [] } = (await response.json()) as { hits?: Hit[] };
-  return hits.map((hit) => ({
-    ...hit,
-    additives_tags: hit.additives,
-    categories_tags: hit.categories,
-    labels_tags: hit.labels,
-  }));
-}
+const listedIn = (category: string, signal?: AbortSignal) =>
+  searchListed(
+    {
+      q: `categories:"${category}" AND nutriscore_grade:(a OR b OR c)${nearHere()}`,
+      sort_by: '-unique_scans_n',
+      page_size: '40',
+    },
+    signal,
+  );
 
 /** Clearly better means at least this many points more, and never a poor score. */
 const CLEARLY = 10;

@@ -234,16 +234,6 @@ function Additives({ product }: { product: Product }) {
 
 type Found = { state: 'busy' | 'failed' } | { state: 'ready'; list: Product[] };
 
-/** The search leaves out the allergens, so the page of another product reads it again. */
-async function openWhole(id: string) {
-  try {
-    const product = await findProduct(id);
-    if (product) openProduct(product);
-  } catch {
-    toastNoAnswer(() => openWhole(id));
-  }
-}
-
 function Better({ product }: { product: Product }) {
   const [found, setFound] = useState<Found>({ state: 'busy' });
   const [times, setTimes] = useState(0);
@@ -278,7 +268,7 @@ function Better({ product }: { product: Product }) {
       )}
       {found.state === 'ready' &&
         found.list.map((one) => (
-          <ProductRow key={one.id} product={one} onPress={() => openWhole(one.id)} />
+          <ProductRow key={one.id} product={one} onPress={() => openProduct(one)} />
         ))}
     </section>
   );
