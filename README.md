@@ -64,7 +64,7 @@ screens, foods, instructions and notifications. The search understands both lang
 
 <p align="center">
   <img src="docs/screens/quick.png" width="24%" alt="Quick add: calories, protein, carbs, fat and fiber for the day">
-  <img src="docs/screens/amount.png" width="24%" alt="Choosing the amount, with the nutrition values">
+  <img src="docs/screens/product.png" width="24%" alt="A scanned product: its score, then its nutrition values and additives">
   <img src="docs/screens/history.png" width="24%" alt="Workout history, with the calendar of the month">
   <img src="docs/screens/dark.png" width="24%" alt="The dark theme">
 </p>

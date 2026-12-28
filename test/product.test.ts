@@ -158,6 +158,7 @@ describe('a scanned product', () => {
       food: { unit: 'ml', per100: { kcal: 44 } },
     });
     expect(product && scoreOfProduct(product)).toMatchObject({ value: 6, grade: 'bad' });
+    expect(toProduct({ ...cola, quantity: undefined })?.food?.unit).toBe('ml');
   });
 
   test('is shown even when little is known', () => {

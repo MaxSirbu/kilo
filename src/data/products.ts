@@ -162,7 +162,10 @@ export function toProduct(listed: Listed, at = Date.now()): Product | undefined 
     organic: (listed.labels_tags ?? []).some((tag) => /^en:(eu-)?organic$/.test(tag)),
     ...(nova && { nova }),
     categories: (listed.categories_tags ?? []).filter((tag) => tag.startsWith('en:')),
-    ...(food && { food }),
+    // A drink is measured in ml also when nobody wrote how much is in the bottle.
+    ...(food && {
+      food: { ...food, unit: kind === 'drink' || kind === 'water' ? 'ml' : food.unit },
+    }),
   };
 }
 
